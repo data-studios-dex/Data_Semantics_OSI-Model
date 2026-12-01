@@ -1,0 +1,903 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+    xml:base="http://example.org/ontology/pharma-clinical-safety-model/"
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+    xmlns:ont="http://example.org/ontology/pharma-clinical-safety-model/"
+    xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+    xmlns:dcterms="http://purl.org/dc/terms/">
+
+    <!-- ============================================================
+         ONTOLOGY HEADER
+         ============================================================ -->
+
+    <owl:Ontology rdf:about="http://example.org/ontology/pharma-clinical-safety-model/">
+        <owl:versionIRI rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/1.0/"/>
+        <owl:versionInfo>1.0</owl:versionInfo>
+        <rdfs:label>Pharma Clinical Safety Model</rdfs:label>
+        <rdfs:comment>Comprehensive semantic model for pharmaceutical clinical trial and safety data. This model covers clinical studies, drug products, medical indications, study sites, and adverse event reporting. It supports analytical queries for safety surveillance, clinical trial monitoring, product performance analysis, and regulatory reporting. The model is designed for healthcare analytics in the pharmaceutical domain.</rdfs:comment>
+        <dcterms:source>Context.yaml</dcterms:source>
+        <ont:sourceFormat>OSI Semantic Model</ont:sourceFormat>
+    </owl:Ontology>
+
+    <!--
+        Source file      : Context.yaml
+        Detected format  : OSI Semantic Model (version 1.0)
+        Excluded datasets: none
+        Icon notes       : AdverseEvent -> 🚨 (safety/alert); ClinicalStudy -> 🏥 (clinical);
+                           DrugProduct -> 💊 (medicine/product); Indication -> 📄 (document/condition);
+                           StudySite -> 📍 (location)
+        Classes              : 5
+        Data properties      : 49
+        Measure properties   : 2
+        Object properties    : 14
+        Data bindings        : 5
+    -->
+
+    <!-- ============================================================
+         ANNOTATION PROPERTY DECLARATIONS
+         ============================================================ -->
+
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/icon"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/iconCode"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/color"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/propertyType"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/isIdentifier"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/isPII"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/isMeasure"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/isDerived"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/expression"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/typeInferred"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/unit"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/enumValues"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/cardinality"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/cardinalitySource"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/fromEntityId"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/toEntityId"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/joinKey"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/sourceRelationship"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/sourceFormat"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/boundClass"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/boundEntityId"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/source"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/table"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/columnMapping"/>
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#prefLabel"/>
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#altLabel"/>
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/source"/>
+
+    <!-- ============================================================
+         ENTITY TYPES (CLASSES)
+         ============================================================ -->
+
+    <owl:Class rdf:about="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent">
+        <rdfs:label>AdverseEvent</rdfs:label>
+        <skos:prefLabel>Adverse Event</skos:prefLabel>
+        <rdfs:comment>A safety event experienced by a study participant during a clinical trial, capturing event term, severity, seriousness, causality, and outcome for regulatory safety surveillance and signal detection.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/"/>
+        <ont:icon>🚨</ont:icon>
+        <ont:iconCode>U+1F6A8</ont:iconCode>
+        <ont:color>#0078D4</ont:color>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy">
+        <rdfs:label>ClinicalStudy</rdfs:label>
+        <skos:prefLabel>Clinical Study</skos:prefLabel>
+        <rdfs:comment>A distinct clinical trial identified by a unique study identifier, encompassing study phase, status, sponsor, enrollment targets, and timeline for portfolio analysis and study monitoring.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/"/>
+        <ont:icon>🏥</ont:icon>
+        <ont:iconCode>U+1F3E5</ont:iconCode>
+        <ont:color>#107C10</ont:color>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct">
+        <rdfs:label>DrugProduct</rdfs:label>
+        <skos:prefLabel>Drug Product</skos:prefLabel>
+        <rdfs:comment>A distinct pharmaceutical product with brand name, generic name, therapeutic classification, dosage form, strength, manufacturer, and regulatory approval information for product-level safety and portfolio analysis.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/"/>
+        <ont:icon>💊</ont:icon>
+        <ont:iconCode>U+1F48A</ont:iconCode>
+        <ont:color>#00B7C3</ont:color>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://example.org/ontology/pharma-clinical-safety-model/Indication">
+        <rdfs:label>Indication</rdfs:label>
+        <skos:prefLabel>Indication</skos:prefLabel>
+        <rdfs:comment>A disease or medical condition with ICD-10 classification and therapeutic area grouping, supporting hierarchical parent-child relationships for roll-up analysis across disease categories.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/"/>
+        <ont:icon>📄</ont:icon>
+        <ont:iconCode>U+1F4C4</ont:iconCode>
+        <ont:color>#5C2D91</ont:color>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://example.org/ontology/pharma-clinical-safety-model/StudySite">
+        <rdfs:label>StudySite</rdfs:label>
+        <skos:prefLabel>Study Site</skos:prefLabel>
+        <rdfs:comment>A physical location such as a hospital, clinic, or research center conducting a specific clinical study, identified by a composite key of site and study, with geographic and enrollment attributes for site-level analysis.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/"/>
+        <ont:icon>📍</ont:icon>
+        <ont:iconCode>U+1F4CD</ont:iconCode>
+        <ont:color>#CA5010</ont:color>
+    </owl:Class>
+
+    <!-- ============================================================
+         DATA PROPERTIES
+         ============================================================ -->
+
+    <!-- AdverseEvent properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_aeId">
+        <rdfs:label>aeId</rdfs:label>
+        <skos:prefLabel>Adverse Event Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Unique identifier for an adverse event report. This is the primary key for the adverse event dataset. Each adverse event is assigned a unique identifier for tracking and reference purposes.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_studyId">
+        <rdfs:label>studyId</rdfs:label>
+        <skos:prefLabel>Study Reference</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the related clinical study in which the adverse event occurred. This foreign key links the adverse event to the clinical study context, enabling analysis of adverse events by study phase, sponsor, indication, and study characteristics.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_siteId">
+        <rdfs:label>siteId</rdfs:label>
+        <skos:prefLabel>Site Reference</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the study site that reported the adverse event. This foreign key links the adverse event to the geographic location and investigator context. This field may be null if the site is not identified.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_productId">
+        <rdfs:label>productId</rdfs:label>
+        <skos:prefLabel>Product Reference</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the drug product associated with the adverse event. This foreign key links the adverse event to the specific pharmaceutical product, enabling product-level safety analysis. This field may be null if the product is not identified.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_subjectId">
+        <rdfs:label>subjectId</rdfs:label>
+        <skos:prefLabel>Subject Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Anonymized identifier for the study participant experiencing the adverse event. This field is used to track multiple adverse events for the same subject and to calculate subject-level safety metrics. This field contains personally identifiable information and should be handled according to privacy regulations.</rdfs:comment>
+        <ont:isPII rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isPII>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_eventTerm">
+        <rdfs:label>eventTerm</rdfs:label>
+        <skos:prefLabel>Event Term</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Descriptive term for the adverse event, typically a MedDRA preferred term. This standardized terminology enables consistent adverse event classification and analysis across studies and products.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_severity">
+        <rdfs:label>severity</rdfs:label>
+        <skos:prefLabel>Severity</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Indicates the intensity of the adverse event. Common values include Mild, Moderate, and Severe. This field is used to stratify adverse events by severity level for safety analysis and risk assessment.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_seriousnessFlag">
+        <rdfs:label>seriousnessFlag</rdfs:label>
+        <skos:prefLabel>Seriousness Flag</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Indicates whether the adverse event meets regulatory serious criteria such as hospitalization, life-threatening condition, disability, congenital anomaly, or death. Values are typically Y (Yes) or N (No). Serious adverse events require expedited regulatory reporting and intensive monitoring.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_onsetDate">
+        <rdfs:label>onsetDate</rdfs:label>
+        <skos:prefLabel>Onset Date</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+        <rdfs:comment>Date when the adverse event started. This is the primary date field for temporal analysis of adverse event occurrence. Use this field for time-series analysis, trend detection, and temporal pattern identification.</rdfs:comment>
+        <ont:propertyType>date</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_resolutionDate">
+        <rdfs:label>resolutionDate</rdfs:label>
+        <skos:prefLabel>Resolution Date</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+        <rdfs:comment>Date when the adverse event resolved. This field is null if the adverse event is ongoing. Use this field together with onsetDate to calculate event duration and analyze resolution patterns. Exclude null values when calculating average duration.</rdfs:comment>
+        <ont:propertyType>date</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_outcome">
+        <rdfs:label>outcome</rdfs:label>
+        <skos:prefLabel>Outcome</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Result of the adverse event. Common values include Recovered, Recovering, Not Recovered, Ongoing, Fatal, and Unknown. This field is used to analyze adverse event outcomes and identify fatal events.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_causality">
+        <rdfs:label>causality</rdfs:label>
+        <skos:prefLabel>Causality</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Assessed relationship of the adverse event to the drug product. Common values include Related, Probably Related, Possibly Related, Unlikely Related, and Unrelated. This field is used to identify drug-related adverse events and distinguish them from background medical events.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_createdAt">
+        <rdfs:label>createdAt</rdfs:label>
+        <skos:prefLabel>Created At</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:comment>Timestamp when the adverse event record was created in the system. This field is used for data entry timing analysis and reporting lag calculation (difference between onsetDate and createdAt).</rdfs:comment>
+        <ont:propertyType>datetime</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- ClinicalStudy properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_studyId">
+        <rdfs:label>studyId</rdfs:label>
+        <skos:prefLabel>Study Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Unique identifier for a clinical study, typically an NCT (National Clinical Trial) number assigned by ClinicalTrials.gov. This is the primary key for the clinical study dataset.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_studyTitle">
+        <rdfs:label>studyTitle</rdfs:label>
+        <skos:prefLabel>Study Title</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Official title of the clinical study. This field provides the formal study name for reporting and reference purposes.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_phase">
+        <rdfs:label>phase</rdfs:label>
+        <skos:prefLabel>Phase</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Clinical trial phase indicating the stage of drug development. Common values include Phase 1, Phase 2, Phase 3, and Phase 4. Phase 1 studies test safety in small groups; Phase 4 studies are post-marketing surveillance studies.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_status">
+        <rdfs:label>status</rdfs:label>
+        <skos:prefLabel>Status</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Lifecycle status of the clinical study. Common values include Recruiting, Active, Completed, Terminated, Suspended, and Withdrawn. Use this field to filter studies by operational status and track study progression.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_startDate">
+        <rdfs:label>startDate</rdfs:label>
+        <skos:prefLabel>Start Date</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+        <rdfs:comment>Date when the clinical study began. This is typically the date of first patient enrollment or study initiation. Use this field for study timeline analysis and duration calculations.</rdfs:comment>
+        <ont:propertyType>date</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_endDate">
+        <rdfs:label>endDate</rdfs:label>
+        <skos:prefLabel>End Date</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+        <rdfs:comment>Actual or planned completion date of the clinical study. This is typically the date of last patient last visit or study closure. Use this field together with startDate to calculate study duration.</rdfs:comment>
+        <ont:propertyType>date</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_sponsor">
+        <rdfs:label>sponsor</rdfs:label>
+        <skos:prefLabel>Sponsor</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Organization funding or responsible for the clinical study. This is typically a pharmaceutical company, academic institution, or government agency. Use this field for sponsor-level portfolio analysis and study attribution.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_productId">
+        <rdfs:label>productId</rdfs:label>
+        <skos:prefLabel>Product Reference</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the drug product under investigation in the clinical study. This foreign key links the study to the specific pharmaceutical product being tested, enabling product-level study portfolio analysis.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_indicationId">
+        <rdfs:label>indicationId</rdfs:label>
+        <skos:prefLabel>Indication Reference</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the medical condition or disease being studied. This foreign key links the study to the target indication, enabling indication-level study portfolio analysis and therapeutic area analysis.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- ClinicalStudy measures -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_plannedEnrollment">
+        <rdfs:label>plannedEnrollment</rdfs:label>
+        <skos:prefLabel>Planned Enrollment</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:comment>Target number of participants planned for the clinical study. This field represents the enrollment goal and is used for enrollment tracking and capacity planning. Do not sum this field after joining to adverse events or study sites without proper aggregation, as this will cause double-counting.</rdfs:comment>
+        <ont:isMeasure rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isMeasure>
+        <ont:propertyType>integer</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_createdAt">
+        <rdfs:label>createdAt</rdfs:label>
+        <skos:prefLabel>Created At</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:comment>Timestamp when the clinical study record was created in the system. This field is used for study registration timing analysis.</rdfs:comment>
+        <ont:propertyType>datetime</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- DrugProduct properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_productId">
+        <rdfs:label>productId</rdfs:label>
+        <skos:prefLabel>Product Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Unique identifier for a drug product. This is the primary key for the drug product dataset.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_brandName">
+        <rdfs:label>brandName</rdfs:label>
+        <skos:prefLabel>Brand Name</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Commercial or trade name of the drug product. This is the marketed name used for product identification and commercial purposes.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_genericName">
+        <rdfs:label>genericName</rdfs:label>
+        <skos:prefLabel>Generic Name</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>International non-proprietary name (INN) representing the active pharmaceutical ingredient. This is the standardized scientific name for the drug substance.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_atcCode">
+        <rdfs:label>atcCode</rdfs:label>
+        <skos:prefLabel>ATC Code</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>WHO Anatomical Therapeutic Chemical (ATC) classification code for the drug product. This standardized code classifies drugs according to the organ or system on which they act and their therapeutic, pharmacological, and chemical properties.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_dosageForm">
+        <rdfs:label>dosageForm</rdfs:label>
+        <skos:prefLabel>Dosage Form</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Physical form of the drug product. Common values include Tablet, Capsule, Injection, Solution, Cream, and Inhaler. This field is used to analyze product characteristics and formulation types.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_strength">
+        <rdfs:label>strength</rdfs:label>
+        <skos:prefLabel>Strength</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Dose strength of the drug product, typically expressed in units such as mg, mcg, or percentage. This field describes the potency or concentration of the active ingredient.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_therapeuticArea">
+        <rdfs:label>therapeuticArea</rdfs:label>
+        <skos:prefLabel>Therapeutic Area</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Therapeutic category or medical specialty in which the drug product is used. Common values include Cardiovascular, Oncology, Neurology, Endocrinology, Infectious Disease, and Immunology. This field is used for therapeutic area analysis and portfolio segmentation.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_manufacturer">
+        <rdfs:label>manufacturer</rdfs:label>
+        <skos:prefLabel>Manufacturer</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Company that manufactures or markets the drug product. This field is used for manufacturer-level analysis and product attribution.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_approvalDate">
+        <rdfs:label>approvalDate</rdfs:label>
+        <skos:prefLabel>Approval Date</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+        <rdfs:comment>Date of first regulatory approval for the drug product. This is typically the date of FDA approval or equivalent regulatory authority approval. Use this field for product lifecycle analysis and time-since-approval calculations.</rdfs:comment>
+        <ont:propertyType>date</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_createdAt">
+        <rdfs:label>createdAt</rdfs:label>
+        <skos:prefLabel>Created At</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:comment>Timestamp when the drug product record was created in the system.</rdfs:comment>
+        <ont:propertyType>datetime</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- Indication properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/indication_indicationId">
+        <rdfs:label>indicationId</rdfs:label>
+        <skos:prefLabel>Indication Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Unique identifier for a medical indication. This is the primary key for the indication dataset.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/indication_conditionName">
+        <rdfs:label>conditionName</rdfs:label>
+        <skos:prefLabel>Condition Name</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Standard name of the disease or medical condition. This field provides the formal medical terminology for the indication.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/indication_icd10Code">
+        <rdfs:label>icd10Code</rdfs:label>
+        <skos:prefLabel>ICD-10 Code</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>ICD-10 (International Classification of Diseases, 10th Revision) classification code for the condition. This standardized code is used for disease classification and medical coding purposes.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/indication_therapeuticArea">
+        <rdfs:label>therapeuticArea</rdfs:label>
+        <skos:prefLabel>Therapeutic Area</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Medical specialty grouping for the indication. Common values include Oncology, Cardiovascular, Neurology, Endocrinology, Infectious Disease, and Immunology. This field is used for therapeutic area analysis and portfolio segmentation.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/indication_parentIndicationId">
+        <rdfs:label>parentIndicationId</rdfs:label>
+        <skos:prefLabel>Parent Indication Reference</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the broader parent indication for hierarchical grouping. This self-referencing foreign key creates a hierarchical structure where specific indications can be grouped under broader disease categories. Use recursive queries to traverse the indication hierarchy for roll-up analysis.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/indication_createdAt">
+        <rdfs:label>createdAt</rdfs:label>
+        <skos:prefLabel>Created At</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:comment>Timestamp when the indication record was created in the system.</rdfs:comment>
+        <ont:propertyType>datetime</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- StudySite properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/studySite_siteId">
+        <rdfs:label>siteId</rdfs:label>
+        <skos:prefLabel>Site Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Unique identifier for a clinical study site. This is part of the composite primary key together with studyId.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/studySite_studyId">
+        <rdfs:label>studyId</rdfs:label>
+        <skos:prefLabel>Study Reference</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the clinical study conducted at this site. This foreign key links the site to the clinical study context. This is part of the composite primary key together with siteId.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/studySite_siteName">
+        <rdfs:label>siteName</rdfs:label>
+        <skos:prefLabel>Site Name</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Name of the hospital, clinic, or research center acting as the study site. This field contains personally identifiable information and should be handled according to privacy regulations.</rdfs:comment>
+        <ont:isPII rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isPII>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/studySite_city">
+        <rdfs:label>city</rdfs:label>
+        <skos:prefLabel>City</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>City where the study site is located. This field is used for geographic analysis and site distribution analysis. This field contains personally identifiable information and should be handled according to privacy regulations.</rdfs:comment>
+        <ont:isPII rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isPII>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/studySite_countryCode">
+        <rdfs:label>countryCode</rdfs:label>
+        <skos:prefLabel>Country Code</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>ISO 3166-1 alpha-2 country code for the study site location. This standardized two-letter code is used for country-level geographic analysis and international study distribution analysis.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/studySite_investigatorName">
+        <rdfs:label>investigatorName</rdfs:label>
+        <skos:prefLabel>Investigator Name</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Full name of the principal investigator at the study site. This field identifies the lead researcher responsible for the study at this site. This field contains personally identifiable information and should be handled according to privacy regulations.</rdfs:comment>
+        <ont:isPII rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isPII>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- StudySite measures -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/studySite_enrollmentCount">
+        <rdfs:label>enrollmentCount</rdfs:label>
+        <skos:prefLabel>Enrollment Count</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:comment>Number of participants enrolled at this study site. This field represents the actual enrollment achieved at the site level. Use this field for site-level enrollment analysis and site performance tracking. Do not sum this field after joining to adverse events without proper grouping by siteId.</rdfs:comment>
+        <ont:isMeasure rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isMeasure>
+        <ont:propertyType>integer</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/studySite_siteStatus">
+        <rdfs:label>siteStatus</rdfs:label>
+        <skos:prefLabel>Site Status</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Operational status of the study site. Common values include Active, Closed, On Hold, and Suspended. Use this field to filter sites by operational status and track site lifecycle.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/studySite_createdAt">
+        <rdfs:label>createdAt</rdfs:label>
+        <skos:prefLabel>Created At</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:comment>Timestamp when the study site record was created in the system. This field is used for site activation timing analysis.</rdfs:comment>
+        <ont:propertyType>datetime</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- ============================================================
+         OBJECT PROPERTIES (RELATIONSHIPS)
+         ============================================================ -->
+
+    <!-- adverse_event_to_clinical_study -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_belongs_to_clinicalStudy">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>belongsTo</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:comment>An adverse event occurs within exactly one clinical study, linking the safety event to its study context for phase, sponsor, and indication analysis.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_has_adverseEvent"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>adverseEvent</ont:fromEntityId>
+        <ont:toEntityId>clinicalStudy</ont:toEntityId>
+        <ont:joinKey>study_id=study_id</ont:joinKey>
+        <ont:sourceRelationship>adverse_event_to_clinical_study</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_has_adverseEvent">
+        <rdfs:label>hasAdverseEvent</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:comment>A clinical study can have multiple adverse events reported by its participants.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_belongs_to_clinicalStudy"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>clinicalStudy</ont:fromEntityId>
+        <ont:toEntityId>adverseEvent</ont:toEntityId>
+        <ont:joinKey>study_id=study_id</ont:joinKey>
+        <ont:sourceRelationship>adverse_event_to_clinical_study</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- adverse_event_to_study_site -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_reported_at_studySite">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>reportedAt</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:comment>An adverse event is reported by at most one study site, linking the safety event to its geographic location and investigator context.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/studySite_has_adverseEvent"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>adverseEvent</ont:fromEntityId>
+        <ont:toEntityId>studySite</ont:toEntityId>
+        <ont:joinKey>study_id=study_id,site_id=site_id</ont:joinKey>
+        <ont:sourceRelationship>adverse_event_to_study_site</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/studySite_has_adverseEvent">
+        <rdfs:label>hasAdverseEvent</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:comment>A study site can have multiple adverse events reported from its location.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_reported_at_studySite"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>studySite</ont:fromEntityId>
+        <ont:toEntityId>adverseEvent</ont:toEntityId>
+        <ont:joinKey>study_id=study_id,site_id=site_id</ont:joinKey>
+        <ont:sourceRelationship>adverse_event_to_study_site</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- adverse_event_to_drug_product -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_associated_with_drugProduct">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>associatedWith</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:comment>An adverse event is associated with at most one drug product, enabling product-level safety analysis by therapeutic area, manufacturer, and dosage form.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_has_adverseEvent"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>adverseEvent</ont:fromEntityId>
+        <ont:toEntityId>drugProduct</ont:toEntityId>
+        <ont:joinKey>product_id=product_id</ont:joinKey>
+        <ont:sourceRelationship>adverse_event_to_drug_product</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_has_adverseEvent">
+        <rdfs:label>hasAdverseEvent</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <rdfs:comment>A drug product can have multiple adverse events associated with it across studies and subjects.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/adverseEvent_associated_with_drugProduct"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>drugProduct</ont:fromEntityId>
+        <ont:toEntityId>adverseEvent</ont:toEntityId>
+        <ont:joinKey>product_id=product_id</ont:joinKey>
+        <ont:sourceRelationship>adverse_event_to_drug_product</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- clinical_study_to_drug_product -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_investigates_drugProduct">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>investigates</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:comment>A clinical study investigates at most one drug product, linking the trial to the pharmaceutical product under evaluation for product-level portfolio analysis.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_has_clinicalStudy"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>clinicalStudy</ont:fromEntityId>
+        <ont:toEntityId>drugProduct</ont:toEntityId>
+        <ont:joinKey>product_id=product_id</ont:joinKey>
+        <ont:sourceRelationship>clinical_study_to_drug_product</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/drugProduct_has_clinicalStudy">
+        <rdfs:label>hasClinicalStudy</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:comment>A drug product can be investigated by multiple clinical studies across different phases and sponsors.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_investigates_drugProduct"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>drugProduct</ont:fromEntityId>
+        <ont:toEntityId>clinicalStudy</ont:toEntityId>
+        <ont:joinKey>product_id=product_id</ont:joinKey>
+        <ont:sourceRelationship>clinical_study_to_drug_product</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- clinical_study_to_indication -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_targets_indication">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>targets</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <rdfs:comment>A clinical study targets at most one medical indication, linking the trial to the disease or condition under investigation for indication-level portfolio analysis.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/indication_has_clinicalStudy"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>clinicalStudy</ont:fromEntityId>
+        <ont:toEntityId>indication</ont:toEntityId>
+        <ont:joinKey>indication_id=indication_id</ont:joinKey>
+        <ont:sourceRelationship>clinical_study_to_indication</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/indication_has_clinicalStudy">
+        <rdfs:label>hasClinicalStudy</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:comment>A medical indication can be targeted by multiple clinical studies across different sponsors and phases.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_targets_indication"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>indication</ont:fromEntityId>
+        <ont:toEntityId>clinicalStudy</ont:toEntityId>
+        <ont:joinKey>indication_id=indication_id</ont:joinKey>
+        <ont:sourceRelationship>clinical_study_to_indication</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- study_site_to_clinical_study -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/studySite_belongs_to_clinicalStudy">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>belongsTo</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:comment>A study site belongs to exactly one clinical study, linking the physical location to the trial it conducts for site distribution and enrollment analysis.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_has_studySite"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>studySite</ont:fromEntityId>
+        <ont:toEntityId>clinicalStudy</ont:toEntityId>
+        <ont:joinKey>study_id=study_id</ont:joinKey>
+        <ont:sourceRelationship>study_site_to_clinical_study</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/clinicalStudy_has_studySite">
+        <rdfs:label>hasStudySite</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <rdfs:comment>A clinical study can be conducted at multiple study sites across different geographic locations.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/studySite_belongs_to_clinicalStudy"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>clinicalStudy</ont:fromEntityId>
+        <ont:toEntityId>studySite</ont:toEntityId>
+        <ont:joinKey>study_id=study_id</ont:joinKey>
+        <ont:sourceRelationship>study_site_to_clinical_study</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- indication_hierarchy (self-reference) -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/indication_hasParent_indication">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>hasParent</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <rdfs:comment>A specific indication has at most one parent indication, forming a hierarchical structure that enables roll-up analysis from specific conditions to broader disease categories.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/indication_hasChild_indication"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>indication</ont:fromEntityId>
+        <ont:toEntityId>indication</ont:toEntityId>
+        <ont:joinKey>parent_indication_id=indication_id</ont:joinKey>
+        <ont:sourceRelationship>indication_hierarchy</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/pharma-clinical-safety-model/indication_hasChild_indication">
+        <rdfs:label>hasChild</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <rdfs:comment>A parent indication can have multiple child indications representing more specific disease conditions within the hierarchy.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/indication_hasParent_indication"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>indication</ont:fromEntityId>
+        <ont:toEntityId>indication</ont:toEntityId>
+        <ont:joinKey>parent_indication_id=indication_id</ont:joinKey>
+        <ont:sourceRelationship>indication_hierarchy</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- ============================================================
+         DATA BINDINGS
+         ============================================================ -->
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/pharma-clinical-safety-model/binding_adverseEvent">
+        <ont:boundClass rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/AdverseEvent"/>
+        <ont:boundEntityId>adverseEvent</ont:boundEntityId>
+        <ont:source>Snowflake</ont:source>
+        <ont:table>PHARMA_DEMO.ADVERSE_EVENT</ont:table>
+        <ont:columnMapping>aeId=ae_id</ont:columnMapping>
+        <ont:columnMapping>studyId=study_id</ont:columnMapping>
+        <ont:columnMapping>siteId=site_id</ont:columnMapping>
+        <ont:columnMapping>productId=product_id</ont:columnMapping>
+        <ont:columnMapping>subjectId=subject_id</ont:columnMapping>
+        <ont:columnMapping>eventTerm=event_term</ont:columnMapping>
+        <ont:columnMapping>severity=severity</ont:columnMapping>
+        <ont:columnMapping>seriousnessFlag=seriousness_flag</ont:columnMapping>
+        <ont:columnMapping>onsetDate=onset_date</ont:columnMapping>
+        <ont:columnMapping>resolutionDate=resolution_date</ont:columnMapping>
+        <ont:columnMapping>outcome=outcome</ont:columnMapping>
+        <ont:columnMapping>causality=causality</ont:columnMapping>
+        <ont:columnMapping>createdAt=created_at</ont:columnMapping>
+    </ont:DataBinding>
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/pharma-clinical-safety-model/binding_clinicalStudy">
+        <ont:boundClass rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/ClinicalStudy"/>
+        <ont:boundEntityId>clinicalStudy</ont:boundEntityId>
+        <ont:source>Snowflake</ont:source>
+        <ont:table>PHARMA_DEMO.CLINICAL_STUDY</ont:table>
+        <ont:columnMapping>studyId=study_id</ont:columnMapping>
+        <ont:columnMapping>studyTitle=study_title</ont:columnMapping>
+        <ont:columnMapping>phase=phase</ont:columnMapping>
+        <ont:columnMapping>status=status</ont:columnMapping>
+        <ont:columnMapping>startDate=start_date</ont:columnMapping>
+        <ont:columnMapping>endDate=end_date</ont:columnMapping>
+        <ont:columnMapping>sponsor=sponsor</ont:columnMapping>
+        <ont:columnMapping>productId=product_id</ont:columnMapping>
+        <ont:columnMapping>indicationId=indication_id</ont:columnMapping>
+        <ont:columnMapping>createdAt=created_at</ont:columnMapping>
+    </ont:DataBinding>
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/pharma-clinical-safety-model/binding_drugProduct">
+        <ont:boundClass rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/DrugProduct"/>
+        <ont:boundEntityId>drugProduct</ont:boundEntityId>
+        <ont:source>Snowflake</ont:source>
+        <ont:table>PHARMA_DEMO.DRUG_PRODUCT</ont:table>
+        <ont:columnMapping>productId=product_id</ont:columnMapping>
+        <ont:columnMapping>brandName=brand_name</ont:columnMapping>
+        <ont:columnMapping>genericName=generic_name</ont:columnMapping>
+        <ont:columnMapping>atcCode=atc_code</ont:columnMapping>
+        <ont:columnMapping>dosageForm=dosage_form</ont:columnMapping>
+        <ont:columnMapping>strength=strength</ont:columnMapping>
+        <ont:columnMapping>therapeuticArea=therapeutic_area</ont:columnMapping>
+        <ont:columnMapping>manufacturer=manufacturer</ont:columnMapping>
+        <ont:columnMapping>approvalDate=approval_date</ont:columnMapping>
+        <ont:columnMapping>createdAt=created_at</ont:columnMapping>
+    </ont:DataBinding>
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/pharma-clinical-safety-model/binding_indication">
+        <ont:boundClass rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/Indication"/>
+        <ont:boundEntityId>indication</ont:boundEntityId>
+        <ont:source>Snowflake</ont:source>
+        <ont:table>PHARMA_DEMO.INDICATION</ont:table>
+        <ont:columnMapping>indicationId=indication_id</ont:columnMapping>
+        <ont:columnMapping>conditionName=condition_name</ont:columnMapping>
+        <ont:columnMapping>icd10Code=icd10_code</ont:columnMapping>
+        <ont:columnMapping>therapeuticArea=therapeutic_area</ont:columnMapping>
+        <ont:columnMapping>parentIndicationId=parent_indication_id</ont:columnMapping>
+        <ont:columnMapping>createdAt=created_at</ont:columnMapping>
+    </ont:DataBinding>
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/pharma-clinical-safety-model/binding_studySite">
+        <ont:boundClass rdf:resource="http://example.org/ontology/pharma-clinical-safety-model/StudySite"/>
+        <ont:boundEntityId>studySite</ont:boundEntityId>
+        <ont:source>Snowflake</ont:source>
+        <ont:table>PHARMA_DEMO.STUDY_SITE</ont:table>
+        <ont:columnMapping>siteId=site_id</ont:columnMapping>
+        <ont:columnMapping>studyId=study_id</ont:columnMapping>
+        <ont:columnMapping>siteName=site_name</ont:columnMapping>
+        <ont:columnMapping>city=city</ont:columnMapping>
+        <ont:columnMapping>countryCode=country_code</ont:columnMapping>
+        <ont:columnMapping>investigatorName=investigator_name</ont:columnMapping>
+        <ont:columnMapping>siteStatus=site_status</ont:columnMapping>
+        <ont:columnMapping>createdAt=created_at</ont:columnMapping>
+    </ont:DataBinding>
+
+</rdf:RDF>
