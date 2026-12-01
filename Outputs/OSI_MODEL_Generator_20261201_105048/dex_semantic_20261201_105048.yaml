@@ -1,0 +1,1689 @@
+version: "1.0"
+
+semantic_model:
+  - name: pharma_clinical_safety_model
+    description: >-
+      Comprehensive semantic model for pharmaceutical clinical trial and safety data.
+      This model covers clinical studies, drug products, medical indications, study sites,
+      and adverse event reporting. It supports analytical queries for safety surveillance,
+      clinical trial monitoring, product performance analysis, and regulatory reporting.
+      The model is designed for healthcare analytics in the pharmaceutical domain.
+    
+    ai_context:
+      instructions: >-
+        ## Dataset Grain and Purpose
+        
+        **ADVERSE_EVENT**: One row per adverse event report. Each adverse event represents a single safety event
+        experienced by a study participant. Use this dataset for safety analysis, event frequency, severity analysis,
+        and causality assessment. The grain is at the individual adverse event level.
+        
+        **CLINICAL_STUDY**: One row per clinical study. Each study represents a distinct clinical trial identified
+        by a unique study_id (NCT number). Use this dataset for study-level analysis, enrollment tracking, study
+        status monitoring, and phase analysis. The grain is at the clinical study level.
+        
+        **DRUG_PRODUCT**: One row per drug product. Each product represents a distinct pharmaceutical product with
+        a unique product_id. Use this dataset for product-level analysis, therapeutic area analysis, and manufacturer
+        analysis. The grain is at the drug product level.
+        
+        **INDICATION**: One row per medical indication. Each indication represents a disease or medical condition
+        with a unique indication_id. This dataset supports hierarchical indication analysis through the
+        parent_indication_id self-reference. The grain is at the medical indication level.
+        
+        **STUDY_SITE**: One row per study site per clinical study. Each site represents a physical location
+        conducting a specific clinical study. Use this dataset for site-level enrollment analysis, geographic
+        analysis, and investigator performance analysis. The grain is at the study-site level.
+        
+        ## Relationship and Join Guidance
+        
+        **Adverse Events to Clinical Studies**: Join ADVERSE_EVENT to CLINICAL_STUDY using study_id.
+        This is a many-to-one relationship where multiple adverse events can occur within a single clinical study.
+        Use this join to analyze adverse events in the context of study phase, status, sponsor, and indication.
+        
+        **Adverse Events to Study Sites**: Join ADVERSE_EVENT to STUDY_SITE using both study_id and site_id.
+        This is a many-to-one relationship. Use this join to analyze adverse events by geographic location,
+        investigator, and site enrollment patterns.
+        
+        **Adverse Events to Drug Products**: Join ADVERSE_EVENT to DRUG_PRODUCT using product_id.
+        This is a many-to-one relationship. Use this join to analyze adverse events by drug product,
+        therapeutic area, manufacturer, and dosage form.
+        
+        **Clinical Studies to Drug Products**: Join CLINICAL_STUDY to DRUG_PRODUCT using product_id.
+        This is a many-to-one relationship where multiple studies can investigate the same drug product.
+        Use this join to analyze study activity by product, therapeutic area, and manufacturer.
+        
+        **Clinical Studies to Indications**: Join CLINICAL_STUDY to INDICATION using indication_id.
+        This is a many-to-one relationship where multiple studies can target the same medical indication.
+        Use this join to analyze study activity by disease area and therapeutic category.
+        
+        **Study Sites to Clinical Studies**: Join STUDY_SITE to CLINICAL_STUDY using study_id.
+        This is a many-to-one relationship where multiple sites can conduct the same clinical study.
+        Use this join to analyze site distribution and enrollment patterns across studies.
+        
+        **Indication Hierarchy**: INDICATION contains a self-referencing relationship through parent_indication_id
+        referencing indication_id. This creates a hierarchical structure where indications can have parent indications.
+        Use recursive queries to traverse the indication hierarchy for roll-up analysis and hierarchical reporting.
+        
+        ## Double-Counting Prevention
+        
+        **Critical**: When joining ADVERSE_EVENT to CLINICAL_STUDY, do not aggregate study-level measures
+        (such as planned_enrollment) after the join, as this will duplicate study-level values for each adverse event.
+        
+        **Study-level measures**: Use CLINICAL_STUDY.planned_enrollment only when analyzing at the study grain.
+        Do not sum planned_enrollment after joining to ADVERSE_EVENT or STUDY_SITE.
+        
+        **Site-level measures**: Use STUDY_SITE.enrollment_count only when analyzing at the site grain.
+        Do not sum enrollment_count after joining to ADVERSE_EVENT without proper grouping by site_id.
+        
+        **Adverse event measures**: Adverse event counts and severity analysis should be performed on the
+        ADVERSE_EVENT dataset. These measures can be safely aggregated after joining to dimension tables
+        (CLINICAL_STUDY, DRUG_PRODUCT, INDICATION, STUDY_SITE).
+        
+        ## Time Analysis Guidance
+        
+        **Adverse Event Timing**: Use ADVERSE_EVENT.onset_date for temporal analysis of when adverse events occurred.
+        Use ADVERSE_EVENT.resolution_date to calculate event duration and analyze resolution patterns.
+        Use ADVERSE_EVENT.created_at for data entry and reporting lag analysis.
+        
+        **Study Timing**: Use CLINICAL_STUDY.start_date and CLINICAL_STUDY.end_date for study duration analysis
+        and timeline tracking. Use CLINICAL_STUDY.created_at for study registration timing analysis.
+        
+        **Product Timing**: Use DRUG_PRODUCT.approval_date for product lifecycle analysis and time-since-approval
+        calculations.
+        
+        **Site Timing**: Use STUDY_SITE.created_at for site activation timing analysis.
+        
+        **Indication Timing**: Use INDICATION.created_at for indication registration timing.
+        
+        ## Safety Analysis Guidance
+        
+        **Severity Analysis**: The severity field in ADVERSE_EVENT contains values such as Mild, Moderate, Severe.
+        Use this field to stratify adverse events by intensity. Count and percentage calculations should group by severity.
+        
+        **Seriousness Analysis**: The seriousness_flag field indicates whether an event meets regulatory serious criteria
+        (Y/N). Use this field to identify and count serious adverse events. Serious adverse event rate is a critical
+        regulatory metric.
+        
+        **Causality Analysis**: The causality field indicates the assessed relationship between the adverse event
+        and the drug product (Related, Unrelated, etc.). Use this field to analyze drug-related adverse events
+        versus background events.
+        
+        **Outcome Analysis**: The outcome field indicates the result of the adverse event (Recovered, Ongoing, Fatal, etc.).
+        Use this field to analyze event resolution patterns and identify fatal outcomes.
+        
+        ## Hierarchical Analysis Guidance
+        
+        **Indication Hierarchy**: The INDICATION table supports hierarchical analysis through parent_indication_id.
+        To traverse the hierarchy, use recursive common table expressions (CTEs) in Snowflake:
+        
+        WITH RECURSIVE indication_hierarchy AS (
+          SELECT indication_id, condition_name, parent_indication_id, 1 AS level
+          FROM PHARMA_DEMO.INDICATION
+          WHERE parent_indication_id IS NULL
+          UNION ALL
+          SELECT i.indication_id, i.condition_name, i.parent_indication_id, ih.level + 1
+          FROM PHARMA_DEMO.INDICATION i
+          INNER JOIN indication_hierarchy ih ON i.parent_indication_id = ih.indication_id
+        )
+        SELECT * FROM indication_hierarchy;
+        
+        Use this pattern to roll up adverse events, studies, or other measures to parent indication categories.
+        
+        ## Study Phase Analysis
+        
+        The phase field in CLINICAL_STUDY indicates the clinical trial phase (Phase 1, Phase 2, Phase 3, Phase 4).
+        Use this field to analyze adverse event patterns, enrollment, and study characteristics by development phase.
+        Early-phase studies (Phase 1, Phase 2) typically have different safety profiles than late-phase studies.
+        
+        ## Geographic Analysis
+        
+        Use STUDY_SITE.city and STUDY_SITE.country_code for geographic analysis of study sites, enrollment distribution,
+        and adverse event reporting patterns by location. Country-level roll-ups should use country_code.
+        
+        ## Metric Interpretation
+        
+        **Adverse Event Count**: Total number of adverse event reports. This is a fundamental safety metric.
+        
+        **Serious Adverse Event Count**: Count of adverse events where seriousness_flag = 'Y'. This is a critical
+        regulatory metric requiring immediate reporting.
+        
+        **Adverse Event Rate**: Ratio of adverse events to exposed subjects. Calculate using distinct subject_id count
+        as the denominator when subject exposure data is available.
+        
+        **Study Count**: Total number of clinical studies. Use for portfolio analysis and pipeline tracking.
+        
+        **Active Study Count**: Count of studies where status = 'Recruiting' or other active status values.
+        Use for current portfolio analysis.
+        
+        **Total Planned Enrollment**: Sum of planned_enrollment across studies. Use only at the study grain.
+        Do not sum after joining to adverse events or sites without proper aggregation.
+        
+        **Total Site Enrollment**: Sum of enrollment_count across study sites. Use for actual enrollment tracking
+        and site performance analysis.
+        
+        **Average Event Duration**: Average number of days between onset_date and resolution_date for resolved
+        adverse events. Exclude ongoing events (where resolution_date IS NULL) from this calculation.
+        
+        ## Query Restrictions and Limitations
+        
+        **PII Fields**: The following fields contain personally identifiable information and should be handled
+        according to privacy regulations: ADVERSE_EVENT.subject_id, STUDY_SITE.site_name, STUDY_SITE.city,
+        STUDY_SITE.investigator_name. Apply appropriate access controls and anonymization when querying these fields.
+        
+        **Ongoing Events**: Adverse events where resolution_date IS NULL are ongoing events. Exclude these from
+        duration calculations and resolution analysis. Include these in prevalence and current burden analysis.
+        
+        **Study Status**: The status field in CLINICAL_STUDY contains lifecycle values. Filter appropriately based
+        on the analytical question (e.g., active studies only, completed studies only).
+        
+        **Date Ranges**: When analyzing adverse events over time, use onset_date as the primary date dimension.
+        For data quality and reporting lag analysis, compare onset_date with created_at.
+        
+        **Null Handling**: Several optional foreign keys (ADVERSE_EVENT.site_id, ADVERSE_EVENT.product_id) may be null.
+        Use LEFT JOIN when these relationships are optional. Use INNER JOIN only when the relationship is required
+        for the analysis.
+
+    datasets:
+      - name: adverse_event
+        business_name: Adverse Event
+        description: >-
+          Contains adverse event reports from clinical studies. Each row represents a single adverse event
+          experienced by a study participant. This dataset is the primary source for safety analysis,
+          including event frequency, severity distribution, causality assessment, and outcome tracking.
+          The grain is one row per adverse event report, identified by ae_id. Adverse events are linked
+          to clinical studies, study sites, drug products, and study subjects. This dataset supports
+          regulatory safety reporting, signal detection, and clinical trial safety monitoring.
+        source: PHARMA_DEMO.ADVERSE_EVENT
+        primary_key:
+          - ae_id
+        fields:
+          - name: ae_id
+            business_name: Adverse Event Identifier
+            description: >-
+              Unique identifier for an adverse event report. This is the primary key for the adverse event dataset.
+              Each adverse event is assigned a unique identifier for tracking and reference purposes.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: study_id
+            business_name: Study Reference
+            description: >-
+              References the related clinical study in which the adverse event occurred. This foreign key
+              links the adverse event to the clinical study context, enabling analysis of adverse events
+              by study phase, sponsor, indication, and study characteristics.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: site_id
+            business_name: Site Reference
+            description: >-
+              References the study site that reported the adverse event. This foreign key links the adverse event
+              to the geographic location and investigator context. This field may be null if the site is not identified.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+          
+          - name: product_id
+            business_name: Product Reference
+            description: >-
+              References the drug product associated with the adverse event. This foreign key links the adverse event
+              to the specific pharmaceutical product, enabling product-level safety analysis. This field may be null
+              if the product is not identified.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+          
+          - name: subject_id
+            business_name: Subject Identifier
+            description: >-
+              Anonymized identifier for the study participant experiencing the adverse event. This field is used
+              to track multiple adverse events for the same subject and to calculate subject-level safety metrics.
+              This field contains personally identifiable information and should be handled according to privacy regulations.
+            sql_type: VARCHAR(30)
+            constraints:
+              - NOT NULL
+              - PII
+          
+          - name: event_term
+            business_name: Event Term
+            description: >-
+              Descriptive term for the adverse event, typically a MedDRA (Medical Dictionary for Regulatory Activities)
+              preferred term. This standardized terminology enables consistent adverse event classification and analysis
+              across studies and products.
+            sql_type: VARCHAR(200)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: severity
+            business_name: Severity
+            description: >-
+              Indicates the intensity of the adverse event. Common values include Mild, Moderate, and Severe.
+              This field is used to stratify adverse events by severity level for safety analysis and risk assessment.
+            sql_type: VARCHAR(20)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: seriousness_flag
+            business_name: Seriousness Flag
+            description: >-
+              Indicates whether the adverse event meets regulatory serious criteria such as hospitalization,
+              life-threatening condition, disability, congenital anomaly, or death. Values are typically Y (Yes)
+              or N (No). Serious adverse events require expedited regulatory reporting and intensive monitoring.
+            sql_type: VARCHAR(1)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: onset_date
+            business_name: Onset Date
+            description: >-
+              Date when the adverse event started. This is the primary date field for temporal analysis of
+              adverse event occurrence. Use this field for time-series analysis, trend detection, and temporal
+              pattern identification.
+            sql_type: DATE
+            constraints: []
+            dimension:
+              is_time: true
+          
+          - name: resolution_date
+            business_name: Resolution Date
+            description: >-
+              Date when the adverse event resolved. This field is null if the adverse event is ongoing.
+              Use this field together with onset_date to calculate event duration and analyze resolution patterns.
+              Exclude null values when calculating average duration.
+            sql_type: DATE
+            constraints: []
+            dimension:
+              is_time: true
+          
+          - name: outcome
+            business_name: Outcome
+            description: >-
+              Result of the adverse event. Common values include Recovered, Recovering, Not Recovered, Ongoing,
+              Fatal, and Unknown. This field is used to analyze adverse event outcomes and identify fatal events.
+            sql_type: VARCHAR(50)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: causality
+            business_name: Causality
+            description: >-
+              Assessed relationship of the adverse event to the drug product. Common values include Related,
+              Probably Related, Possibly Related, Unlikely Related, and Unrelated. This field is used to identify
+              drug-related adverse events and distinguish them from background medical events.
+            sql_type: VARCHAR(30)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: created_at
+            business_name: Created At
+            description: >-
+              Timestamp when the adverse event record was created in the system. This field is used for data entry
+              timing analysis and reporting lag calculation (difference between onset_date and created_at).
+            sql_type: TIMESTAMPNTZ
+            constraints:
+              - DEFAULT CURRENT_TIMESTAMP
+            dimension:
+              is_time: true
+      
+      - name: clinical_study
+        business_name: Clinical Study
+        description: >-
+          Contains clinical study master data. Each row represents a distinct clinical trial identified by
+          a unique study_id (typically an NCT number). This dataset provides study-level context including
+          study phase, status, sponsor, indication, product, enrollment targets, and study timeline.
+          The grain is one row per clinical study. This dataset is used for study portfolio analysis,
+          enrollment tracking, study status monitoring, and linking adverse events to study context.
+        source: PHARMA_DEMO.CLINICAL_STUDY
+        primary_key:
+          - study_id
+        fields:
+          - name: study_id
+            business_name: Study Identifier
+            description: >-
+              Unique identifier for a clinical study, typically an NCT (National Clinical Trial) number
+              assigned by ClinicalTrials.gov. This is the primary key for the clinical study dataset.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: study_title
+            business_name: Study Title
+            description: >-
+              Official title of the clinical study. This field provides the formal study name for reporting
+              and reference purposes.
+            sql_type: VARCHAR(500)
+            constraints:
+              - NOT NULL
+          
+          - name: phase
+            business_name: Phase
+            description: >-
+              Clinical trial phase indicating the stage of drug development. Common values include Phase 1,
+              Phase 2, Phase 3, and Phase 4. Phase 1 studies test safety in small groups. Phase 2 studies
+              test efficacy and side effects in larger groups. Phase 3 studies confirm efficacy and monitor
+              adverse reactions in large populations. Phase 4 studies are post-marketing surveillance studies.
+            sql_type: VARCHAR(20)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: status
+            business_name: Status
+            description: >-
+              Lifecycle status of the clinical study. Common values include Recruiting, Active, Completed,
+              Terminated, Suspended, and Withdrawn. Use this field to filter studies by operational status
+              and track study progression.
+            sql_type: VARCHAR(30)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: start_date
+            business_name: Start Date
+            description: >-
+              Date when the clinical study began. This is typically the date of first patient enrollment
+              or study initiation. Use this field for study timeline analysis and duration calculations.
+            sql_type: DATE
+            constraints: []
+            dimension:
+              is_time: true
+          
+          - name: end_date
+            business_name: End Date
+            description: >-
+              Actual or planned completion date of the clinical study. This is typically the date of last
+              patient last visit or study closure. Use this field together with start_date to calculate
+              study duration.
+            sql_type: DATE
+            constraints: []
+            dimension:
+              is_time: true
+          
+          - name: sponsor
+            business_name: Sponsor
+            description: >-
+              Organization funding or responsible for the clinical study. This is typically a pharmaceutical
+              company, academic institution, or government agency. Use this field for sponsor-level portfolio
+              analysis and study attribution.
+            sql_type: VARCHAR(150)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: product_id
+            business_name: Product Reference
+            description: >-
+              References the drug product under investigation in the clinical study. This foreign key links
+              the study to the specific pharmaceutical product being tested, enabling product-level study
+              portfolio analysis.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+          
+          - name: indication_id
+            business_name: Indication Reference
+            description: >-
+              References the medical condition or disease being studied. This foreign key links the study
+              to the target indication, enabling indication-level study portfolio analysis and therapeutic
+              area analysis.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+          
+          - name: planned_enrollment
+            business_name: Planned Enrollment
+            description: >-
+              Target number of participants planned for the clinical study. This field represents the enrollment
+              goal and is used for enrollment tracking and capacity planning. Do not sum this field after joining
+              to adverse events or study sites without proper aggregation, as this will cause double-counting.
+            sql_type: NUMBER(38)
+            constraints: []
+            measure:
+              aggregation: SUM
+              aggregation_grain: study
+          
+          - name: created_at
+            business_name: Created At
+            description: >-
+              Timestamp when the clinical study record was created in the system. This field is used for
+              study registration timing analysis.
+            sql_type: TIMESTAMPNTZ
+            constraints:
+              - DEFAULT CURRENT_TIMESTAMP
+            dimension:
+              is_time: true
+      
+      - name: drug_product
+        business_name: Drug Product
+        description: >-
+          Contains drug product master data. Each row represents a distinct pharmaceutical product identified
+          by a unique product_id. This dataset provides product-level attributes including brand name, generic name,
+          therapeutic classification, dosage form, strength, manufacturer, and regulatory approval information.
+          The grain is one row per drug product. This dataset is used for product-level analysis, therapeutic
+          area analysis, manufacturer analysis, and linking adverse events and studies to specific products.
+        source: PHARMA_DEMO.DRUG_PRODUCT
+        primary_key:
+          - product_id
+        fields:
+          - name: product_id
+            business_name: Product Identifier
+            description: >-
+              Unique identifier for a drug product. This is the primary key for the drug product dataset.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: brand_name
+            business_name: Brand Name
+            description: >-
+              Commercial or trade name of the drug product. This is the marketed name used for product
+              identification and commercial purposes.
+            sql_type: VARCHAR(150)
+            constraints:
+              - NOT NULL
+          
+          - name: generic_name
+            business_name: Generic Name
+            description: >-
+              International non-proprietary name (INN) representing the active pharmaceutical ingredient.
+              This is the standardized scientific name for the drug substance.
+            sql_type: VARCHAR(150)
+            constraints:
+              - NOT NULL
+          
+          - name: atc_code
+            business_name: ATC Code
+            description: >-
+              WHO Anatomical Therapeutic Chemical (ATC) classification code for the drug product. This
+              standardized code classifies drugs according to the organ or system on which they act and
+              their therapeutic, pharmacological, and chemical properties.
+            sql_type: VARCHAR(10)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: dosage_form
+            business_name: Dosage Form
+            description: >-
+              Physical form of the drug product. Common values include Tablet, Capsule, Injection, Solution,
+              Cream, and Inhaler. This field is used to analyze product characteristics and formulation types.
+            sql_type: VARCHAR(50)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: strength
+            business_name: Strength
+            description: >-
+              Dose strength of the drug product, typically expressed in units such as mg, mcg, or percentage.
+              Example: 50 mg. This field describes the potency or concentration of the active ingredient.
+            sql_type: VARCHAR(50)
+            constraints: []
+          
+          - name: therapeutic_area
+            business_name: Therapeutic Area
+            description: >-
+              Therapeutic category or medical specialty in which the drug product is used. Common values include
+              Cardiovascular, Oncology, Neurology, Endocrinology, Infectious Disease, and Immunology. This field
+              is used for therapeutic area analysis and portfolio segmentation.
+            sql_type: VARCHAR(100)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: manufacturer
+            business_name: Manufacturer
+            description: >-
+              Company that manufactures or markets the drug product. This field is used for manufacturer-level
+              analysis and product attribution.
+            sql_type: VARCHAR(150)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: approval_date
+            business_name: Approval Date
+            description: >-
+              Date of first regulatory approval for the drug product. This is typically the date of FDA approval
+              or equivalent regulatory authority approval. Use this field for product lifecycle analysis and
+              time-since-approval calculations.
+            sql_type: DATE
+            constraints: []
+            dimension:
+              is_time: true
+          
+          - name: created_at
+            business_name: Created At
+            description: >-
+              Timestamp when the drug product record was created in the system.
+            sql_type: TIMESTAMPNTZ
+            constraints:
+              - DEFAULT CURRENT_TIMESTAMP
+            dimension:
+              is_time: true
+      
+      - name: indication
+        business_name: Indication
+        description: >-
+          Contains medical indication master data. Each row represents a disease or medical condition identified
+          by a unique indication_id. This dataset provides indication-level attributes including condition name,
+          ICD-10 classification, therapeutic area, and hierarchical parent-child relationships. The grain is
+          one row per medical indication. This dataset supports hierarchical indication analysis through the
+          parent_indication_id self-reference, enabling roll-up analysis from specific conditions to broader
+          disease categories. This dataset is used for indication-level study analysis and therapeutic area analysis.
+        source: PHARMA_DEMO.INDICATION
+        primary_key:
+          - indication_id
+        fields:
+          - name: indication_id
+            business_name: Indication Identifier
+            description: >-
+              Unique identifier for a medical indication. This is the primary key for the indication dataset.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: condition_name
+            business_name: Condition Name
+            description: >-
+              Standard name of the disease or medical condition. This field provides the formal medical terminology
+              for the indication.
+            sql_type: VARCHAR(200)
+            constraints:
+              - NOT NULL
+          
+          - name: icd10_code
+            business_name: ICD-10 Code
+            description: >-
+              ICD-10 (International Classification of Diseases, 10th Revision) classification code for the condition.
+              This standardized code is used for disease classification and medical coding purposes.
+            sql_type: VARCHAR(10)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: therapeutic_area
+            business_name: Therapeutic Area
+            description: >-
+              Medical specialty grouping for the indication. Common values include Oncology, Cardiovascular,
+              Neurology, Endocrinology, Infectious Disease, and Immunology. This field is used for therapeutic
+              area analysis and portfolio segmentation.
+            sql_type: VARCHAR(100)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: parent_indication_id
+            business_name: Parent Indication Reference
+            description: >-
+              References the broader parent indication for hierarchical grouping. This self-referencing foreign key
+              creates a hierarchical structure where specific indications can be grouped under broader disease
+              categories. Use recursive queries to traverse the indication hierarchy for roll-up analysis.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+          
+          - name: created_at
+            business_name: Created At
+            description: >-
+              Timestamp when the indication record was created in the system.
+            sql_type: TIMESTAMPNTZ
+            constraints:
+              - DEFAULT CURRENT_TIMESTAMP
+            dimension:
+              is_time: true
+      
+      - name: study_site
+        business_name: Study Site
+        description: >-
+          Contains study site data. Each row represents a physical location (hospital, clinic, research center)
+          conducting a specific clinical study. The grain is one row per study site per clinical study, identified
+          by the composite key (site_id, study_id). This dataset provides site-level attributes including site name,
+          geographic location, principal investigator, enrollment count, and site status. This dataset is used for
+          site-level enrollment analysis, geographic analysis, investigator performance analysis, and linking
+          adverse events to site context.
+        source: PHARMA_DEMO.STUDY_SITE
+        primary_key:
+          - site_id
+          - study_id
+        fields:
+          - name: site_id
+            business_name: Site Identifier
+            description: >-
+              Unique identifier for a clinical study site. This is part of the composite primary key together
+              with study_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: study_id
+            business_name: Study Reference
+            description: >-
+              References the clinical study conducted at this site. This foreign key links the site to the
+              clinical study context. This is part of the composite primary key together with site_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: site_name
+            business_name: Site Name
+            description: >-
+              Name of the hospital, clinic, or research center acting as the study site. This field contains
+              personally identifiable information and should be handled according to privacy regulations.
+            sql_type: VARCHAR(200)
+            constraints:
+              - NOT NULL
+              - PII
+          
+          - name: city
+            business_name: City
+            description: >-
+              City where the study site is located. This field is used for geographic analysis and site
+              distribution analysis. This field contains personally identifiable information and should be
+              handled according to privacy regulations.
+            sql_type: VARCHAR(100)
+            constraints:
+              - PII
+            dimension:
+              is_categorical: true
+          
+          - name: country_code
+            business_name: Country Code
+            description: >-
+              ISO 3166-1 alpha-2 country code for the study site location. This standardized two-letter code
+              is used for country-level geographic analysis and international study distribution analysis.
+            sql_type: VARCHAR(2)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: investigator_name
+            business_name: Investigator Name
+            description: >-
+              Full name of the principal investigator at the study site. This field identifies the lead researcher
+              responsible for the study at this site. This field contains personally identifiable information
+              and should be handled according to privacy regulations.
+            sql_type: VARCHAR(150)
+            constraints:
+              - PII
+          
+          - name: enrollment_count
+            business_name: Enrollment Count
+            description: >-
+              Number of participants enrolled at this study site. This field represents the actual enrollment
+              achieved at the site level. Use this field for site-level enrollment analysis and site performance
+              tracking. Do not sum this field after joining to adverse events without proper grouping by site_id.
+            sql_type: NUMBER(38)
+            constraints: []
+            measure:
+              aggregation: SUM
+              aggregation_grain: site
+          
+          - name: site_status
+            business_name: Site Status
+            description: >-
+              Operational status of the study site. Common values include Active, Closed, On Hold, and Suspended.
+              Use this field to filter sites by operational status and track site lifecycle.
+            sql_type: VARCHAR(30)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: created_at
+            business_name: Created At
+            description: >-
+              Timestamp when the study site record was created in the system. This field is used for site
+              activation timing analysis.
+            sql_type: TIMESTAMPNTZ
+            constraints:
+              - DEFAULT CURRENT_TIMESTAMP
+            dimension:
+              is_time: true
+
+    relationships:
+      - name: adverse_event_to_clinical_study
+        left_dataset: adverse_event
+        right_dataset: clinical_study
+        relationship_type: many_to_one
+        join:
+          left:
+            - study_id
+          right:
+            - study_id
+        join_type: many_to_one
+        resolution: >-
+          Multiple adverse events can occur within a single clinical study. Join ADVERSE_EVENT to CLINICAL_STUDY
+          using study_id to analyze adverse events in the context of study phase, status, sponsor, indication,
+          and study characteristics. This is a standard many-to-one relationship. Use INNER JOIN when study context
+          is required. The study_id field in ADVERSE_EVENT is NOT NULL, ensuring every adverse event is linked
+          to a clinical study.
+      
+      - name: adverse_event_to_study_site
+        left_dataset: adverse_event
+        right_dataset: study_site
+        relationship_type: many_to_one
+        join:
+          left:
+            - study_id
+            - site_id
+          right:
+            - study_id
+            - site_id
+        join_type: many_to_one
+        resolution: >-
+          Multiple adverse events can be reported by a single study site. Join ADVERSE_EVENT to STUDY_SITE
+          using both study_id and site_id to analyze adverse events by geographic location, investigator,
+          and site enrollment patterns. This is a composite-key many-to-one relationship. Use LEFT JOIN because
+          site_id in ADVERSE_EVENT may be null if the site is not identified. When site_id is null, the adverse
+          event cannot be linked to a specific site.
+      
+      - name: adverse_event_to_drug_product
+        left_dataset: adverse_event
+        right_dataset: drug_product
+        relationship_type: many_to_one
+        join:
+          left:
+            - product_id
+          right:
+            - product_id
+        join_type: many_to_one
+        resolution: >-
+          Multiple adverse events can be associated with a single drug product. Join ADVERSE_EVENT to DRUG_PRODUCT
+          using product_id to analyze adverse events by drug product, therapeutic area, manufacturer, and dosage form.
+          This is a standard many-to-one relationship. Use LEFT JOIN because product_id in ADVERSE_EVENT may be null
+          if the product is not identified. When product_id is null, the adverse event cannot be linked to a specific
+          drug product.
+      
+      - name: clinical_study_to_drug_product
+        left_dataset: clinical_study
+        right_dataset: drug_product
+        relationship_type: many_to_one
+        join:
+          left:
+            - product_id
+          right:
+            - product_id
+        join_type: many_to_one
+        resolution: >-
+          Multiple clinical studies can investigate the same drug product. Join CLINICAL_STUDY to DRUG_PRODUCT
+          using product_id to analyze study activity by product, therapeutic area, and manufacturer. This is a
+          standard many-to-one relationship. Use LEFT JOIN because product_id in CLINICAL_STUDY may be null
+          if the product is not identified.
+      
+      - name: clinical_study_to_indication
+        left_dataset: clinical_study
+        right_dataset: indication
+        relationship_type: many_to_one
+        join:
+          left:
+            - indication_id
+          right:
+            - indication_id
+        join_type: many_to_one
+        resolution: >-
+          Multiple clinical studies can target the same medical indication. Join CLINICAL_STUDY to INDICATION
+          using indication_id to analyze study activity by disease area, therapeutic category, and ICD-10 classification.
+          This is a standard many-to-one relationship. Use LEFT JOIN because indication_id in CLINICAL_STUDY may be
+          null if the indication is not identified.
+      
+      - name: study_site_to_clinical_study
+        left_dataset: study_site
+        right_dataset: clinical_study
+        relationship_type: many_to_one
+        join:
+          left:
+            - study_id
+          right:
+            - study_id
+        join_type: many_to_one
+        resolution: >-
+          Multiple study sites can conduct the same clinical study. Join STUDY_SITE to CLINICAL_STUDY using study_id
+          to analyze site distribution, enrollment patterns, and site characteristics across studies. This is a
+          standard many-to-one relationship. Use INNER JOIN when study context is required. The study_id field in
+          STUDY_SITE is NOT NULL, ensuring every study site is linked to a clinical study.
+      
+      - name: indication_hierarchy
+        left_dataset: indication
+        right_dataset: indication
+        relationship_type: many_to_one
+        join:
+          left:
+            - parent_indication_id
+          right:
+            - indication_id
+        join_type: recursive
+        resolution: >-
+          The INDICATION table contains a self-referencing hierarchical relationship through parent_indication_id
+          referencing indication_id. This creates a parent-child hierarchy where specific indications can be grouped
+          under broader disease categories. To traverse the hierarchy, use recursive common table expressions (CTEs)
+          in Snowflake. Example recursive query:
+          
+          WITH RECURSIVE indication_hierarchy AS (
+            SELECT 
+              indication_id, 
+              condition_name, 
+              parent_indication_id, 
+              1 AS hierarchy_level,
+              condition_name AS hierarchy_path
+            FROM PHARMA_DEMO.INDICATION
+            WHERE parent_indication_id IS NULL
+            
+            UNION ALL
+            
+            SELECT 
+              i.indication_id, 
+              i.condition_name, 
+              i.parent_indication_id, 
+              ih.hierarchy_level + 1,
+              ih.hierarchy_path || ' > ' || i.condition_name
+            FROM PHARMA_DEMO.INDICATION i
+            INNER JOIN indication_hierarchy ih ON i.parent_indication_id = ih.indication_id
+          )
+          SELECT * FROM indication_hierarchy
+          ORDER BY hierarchy_level, condition_name;
+          
+          Use this pattern to roll up adverse events, studies, or other measures to parent indication categories.
+          The hierarchy_level field indicates the depth in the hierarchy (1 = root level). The hierarchy_path field
+          shows the full path from root to leaf. Use LEFT JOIN when joining child indications to parent indications
+          because root-level indications have null parent_indication_id.
+
+    metrics:
+      - name: total_adverse_events
+        business_name: Total Adverse Events
+        description: >-
+          Total count of adverse event reports. This is the fundamental safety metric representing the total
+          number of adverse events reported across all studies, products, sites, and time periods. Use this
+          metric for overall safety burden analysis and trend monitoring.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  COUNT(ae.ae_id) AS total_adverse_events
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+              columns_used:
+                - adverse_event.ae_id
+      
+      - name: serious_adverse_event_count
+        business_name: Serious Adverse Event Count
+        description: >-
+          Count of serious adverse events where seriousness_flag = 'Y'. Serious adverse events meet regulatory
+          criteria such as hospitalization, life-threatening condition, disability, congenital anomaly, or death.
+          This is a critical regulatory metric requiring expedited reporting and intensive monitoring. Use this
+          metric for serious safety signal detection and regulatory reporting.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  COUNT(ae.ae_id) AS serious_adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                WHERE ae.seriousness_flag = 'Y'
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.seriousness_flag
+      
+      - name: serious_adverse_event_rate
+        business_name: Serious Adverse Event Rate
+        description: >-
+          Percentage of adverse events that are classified as serious. Calculated as the count of serious
+          adverse events divided by the total count of adverse events, multiplied by 100. This metric indicates
+          the proportion of adverse events that meet serious criteria. Higher rates indicate more severe safety
+          profiles. Use this metric for comparative safety analysis across products, studies, or time periods.
+        return_type: percentage
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  CASE
+                    WHEN COUNT(ae.ae_id) = 0 THEN 0
+                    ELSE (COUNT(CASE WHEN ae.seriousness_flag = 'Y' THEN 1 END) * 100.0) / COUNT(ae.ae_id)
+                  END AS serious_adverse_event_rate
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.seriousness_flag
+      
+      - name: adverse_events_by_severity
+        business_name: Adverse Events by Severity
+        description: >-
+          Count of adverse events grouped by severity level (Mild, Moderate, Severe). This metric provides
+          the distribution of adverse events across severity categories. Use this metric to analyze the intensity
+          profile of adverse events and identify products or studies with higher proportions of severe events.
+        return_type: integer
+        result_grain: one row per severity level
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  ae.severity,
+                  COUNT(ae.ae_id) AS adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                GROUP BY ae.severity
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.severity
+      
+      - name: adverse_events_by_causality
+        business_name: Adverse Events by Causality
+        description: >-
+          Count of adverse events grouped by causality assessment (Related, Probably Related, Possibly Related,
+          Unlikely Related, Unrelated). This metric provides the distribution of adverse events by their assessed
+          relationship to the drug product. Use this metric to identify drug-related adverse events and distinguish
+          them from background medical events.
+        return_type: integer
+        result_grain: one row per causality category
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  ae.causality,
+                  COUNT(ae.ae_id) AS adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                GROUP BY ae.causality
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.causality
+      
+      - name: drug_related_adverse_event_count
+        business_name: Drug-Related Adverse Event Count
+        description: >-
+          Count of adverse events where causality is assessed as 'Related' to the drug product. This metric
+          identifies adverse events that are considered causally related to the drug, excluding background
+          medical events. Use this metric for drug-specific safety analysis and benefit-risk assessment.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  COUNT(ae.ae_id) AS drug_related_adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                WHERE ae.causality = 'Related'
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.causality
+      
+      - name: adverse_events_by_outcome
+        business_name: Adverse Events by Outcome
+        description: >-
+          Count of adverse events grouped by outcome (Recovered, Recovering, Not Recovered, Ongoing, Fatal, Unknown).
+          This metric provides the distribution of adverse events by their resolution status. Use this metric to
+          analyze event resolution patterns and identify fatal outcomes.
+        return_type: integer
+        result_grain: one row per outcome category
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  ae.outcome,
+                  COUNT(ae.ae_id) AS adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                GROUP BY ae.outcome
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.outcome
+      
+      - name: fatal_adverse_event_count
+        business_name: Fatal Adverse Event Count
+        description: >-
+          Count of adverse events with a fatal outcome. This metric identifies adverse events that resulted
+          in death. Fatal adverse events are the most serious safety outcomes and require immediate regulatory
+          reporting and investigation. Use this metric for mortality analysis and critical safety signal detection.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  COUNT(ae.ae_id) AS fatal_adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                WHERE ae.outcome = 'Fatal'
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.outcome
+      
+      - name: average_adverse_event_duration_days
+        business_name: Average Adverse Event Duration (Days)
+        description: >-
+          Average number of days between adverse event onset and resolution for resolved adverse events.
+          This metric calculates the mean duration of adverse events that have resolved (where resolution_date
+          is not null). Ongoing adverse events (where resolution_date is null) are excluded from this calculation.
+          Use this metric to analyze event duration patterns and identify products or event types with longer
+          recovery times.
+        return_type: decimal
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  AVG(DATEDIFF(day, ae.onset_date, ae.resolution_date)) AS average_adverse_event_duration_days
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                WHERE ae.resolution_date IS NOT NULL
+              columns_used:
+                - adverse_event.onset_date
+                - adverse_event.resolution_date
+      
+      - name: ongoing_adverse_event_count
+        business_name: Ongoing Adverse Event Count
+        description: >-
+          Count of adverse events that are currently ongoing (where resolution_date is null). This metric
+          identifies adverse events that have not yet resolved. Use this metric for current safety burden
+          analysis and prevalence tracking.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  COUNT(ae.ae_id) AS ongoing_adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                WHERE ae.resolution_date IS NULL
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.resolution_date
+      
+      - name: adverse_events_by_product
+        business_name: Adverse Events by Product
+        description: >-
+          Count of adverse events grouped by drug product. This metric provides the distribution of adverse
+          events across drug products. Use this metric to compare safety profiles across products and identify
+          products with higher adverse event rates. Join to DRUG_PRODUCT to include product attributes such as
+          brand name, generic name, therapeutic area, and manufacturer.
+        return_type: integer
+        result_grain: one row per product
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  p.product_id,
+                  p.brand_name,
+                  p.generic_name,
+                  p.therapeutic_area,
+                  COUNT(ae.ae_id) AS adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                LEFT JOIN PHARMA_DEMO.DRUG_PRODUCT AS p ON ae.product_id = p.product_id
+                GROUP BY p.product_id, p.brand_name, p.generic_name, p.therapeutic_area
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.product_id
+                - drug_product.product_id
+                - drug_product.brand_name
+                - drug_product.generic_name
+                - drug_product.therapeutic_area
+      
+      - name: adverse_events_by_study
+        business_name: Adverse Events by Study
+        description: >-
+          Count of adverse events grouped by clinical study. This metric provides the distribution of adverse
+          events across clinical studies. Use this metric to compare safety profiles across studies and identify
+          studies with higher adverse event rates. Join to CLINICAL_STUDY to include study attributes such as
+          study title, phase, status, and sponsor.
+        return_type: integer
+        result_grain: one row per study
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  s.study_id,
+                  s.study_title,
+                  s.phase,
+                  s.status,
+                  s.sponsor,
+                  COUNT(ae.ae_id) AS adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                INNER JOIN PHARMA_DEMO.CLINICAL_STUDY AS s ON ae.study_id = s.study_id
+                GROUP BY s.study_id, s.study_title, s.phase, s.status, s.sponsor
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.study_id
+                - clinical_study.study_id
+                - clinical_study.study_title
+                - clinical_study.phase
+                - clinical_study.status
+                - clinical_study.sponsor
+      
+      - name: adverse_events_by_study_phase
+        business_name: Adverse Events by Study Phase
+        description: >-
+          Count of adverse events grouped by clinical trial phase (Phase 1, Phase 2, Phase 3, Phase 4).
+          This metric provides the distribution of adverse events across development phases. Use this metric
+          to analyze safety patterns by development stage. Early-phase studies typically have different safety
+          profiles than late-phase studies.
+        return_type: integer
+        result_grain: one row per study phase
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  s.phase,
+                  COUNT(ae.ae_id) AS adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                INNER JOIN PHARMA_DEMO.CLINICAL_STUDY AS s ON ae.study_id = s.study_id
+                GROUP BY s.phase
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.study_id
+                - clinical_study.study_id
+                - clinical_study.phase
+      
+      - name: adverse_events_by_site
+        business_name: Adverse Events by Site
+        description: >-
+          Count of adverse events grouped by study site. This metric provides the distribution of adverse
+          events across study sites. Use this metric to analyze geographic patterns, site-level safety reporting,
+          and investigator performance. Join to STUDY_SITE to include site attributes such as site name, city,
+          country, and investigator.
+        return_type: integer
+        result_grain: one row per site
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  ss.site_id,
+                  ss.site_name,
+                  ss.city,
+                  ss.country_code,
+                  COUNT(ae.ae_id) AS adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                LEFT JOIN PHARMA_DEMO.STUDY_SITE AS ss 
+                  ON ae.study_id = ss.study_id AND ae.site_id = ss.site_id
+                GROUP BY ss.site_id, ss.site_name, ss.city, ss.country_code
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.study_id
+                - adverse_event.site_id
+                - study_site.site_id
+                - study_site.study_id
+                - study_site.site_name
+                - study_site.city
+                - study_site.country_code
+      
+      - name: adverse_events_by_country
+        business_name: Adverse Events by Country
+        description: >-
+          Count of adverse events grouped by country. This metric provides the geographic distribution of
+          adverse events at the country level. Use this metric for international safety analysis and geographic
+          pattern detection. Join to STUDY_SITE to obtain country information.
+        return_type: integer
+        result_grain: one row per country
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  ss.country_code,
+                  COUNT(ae.ae_id) AS adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                LEFT JOIN PHARMA_DEMO.STUDY_SITE AS ss 
+                  ON ae.study_id = ss.study_id AND ae.site_id = ss.site_id
+                GROUP BY ss.country_code
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.study_id
+                - adverse_event.site_id
+                - study_site.study_id
+                - study_site.site_id
+                - study_site.country_code
+      
+      - name: adverse_events_by_therapeutic_area
+        business_name: Adverse Events by Therapeutic Area
+        description: >-
+          Count of adverse events grouped by therapeutic area. This metric provides the distribution of adverse
+          events across therapeutic categories such as Cardiovascular, Oncology, Neurology, and Endocrinology.
+          Use this metric for therapeutic area safety analysis and portfolio-level safety monitoring. Join to
+          DRUG_PRODUCT to obtain therapeutic area information.
+        return_type: integer
+        result_grain: one row per therapeutic area
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  p.therapeutic_area,
+                  COUNT(ae.ae_id) AS adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                LEFT JOIN PHARMA_DEMO.DRUG_PRODUCT AS p ON ae.product_id = p.product_id
+                GROUP BY p.therapeutic_area
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.product_id
+                - drug_product.product_id
+                - drug_product.therapeutic_area
+      
+      - name: adverse_events_over_time
+        business_name: Adverse Events Over Time
+        description: >-
+          Count of adverse events grouped by onset date at monthly grain. This metric provides the time-series
+          distribution of adverse events. Use this metric for trend analysis, seasonal pattern detection, and
+          temporal safety signal detection. The onset_date field is used as the primary date dimension.
+        return_type: integer
+        result_grain: one row per month
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  DATE_TRUNC('MONTH', ae.onset_date) AS event_month,
+                  COUNT(ae.ae_id) AS adverse_event_count
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+                GROUP BY DATE_TRUNC('MONTH', ae.onset_date)
+                ORDER BY event_month
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.onset_date
+      
+      - name: total_clinical_studies
+        business_name: Total Clinical Studies
+        description: >-
+          Total count of clinical studies. This metric represents the total number of clinical trials in the
+          portfolio. Use this metric for portfolio size analysis and study volume tracking.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  COUNT(s.study_id) AS total_clinical_studies
+                FROM PHARMA_DEMO.CLINICAL_STUDY AS s
+              columns_used:
+                - clinical_study.study_id
+      
+      - name: active_clinical_studies
+        business_name: Active Clinical Studies
+        description: >-
+          Count of clinical studies with active operational status. This metric counts studies where status
+          indicates active enrollment or ongoing operations (such as 'Recruiting' or 'Active'). Use this metric
+          for current portfolio analysis and active study tracking.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  COUNT(s.study_id) AS active_clinical_studies
+                FROM PHARMA_DEMO.CLINICAL_STUDY AS s
+                WHERE s.status IN ('Recruiting', 'Active')
+              columns_used:
+                - clinical_study.study_id
+                - clinical_study.status
+      
+      - name: studies_by_phase
+        business_name: Studies by Phase
+        description: >-
+          Count of clinical studies grouped by trial phase (Phase 1, Phase 2, Phase 3, Phase 4). This metric
+          provides the distribution of studies across development phases. Use this metric for portfolio phase
+          analysis and pipeline tracking.
+        return_type: integer
+        result_grain: one row per phase
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  s.phase,
+                  COUNT(s.study_id) AS study_count
+                FROM PHARMA_DEMO.CLINICAL_STUDY AS s
+                GROUP BY s.phase
+              columns_used:
+                - clinical_study.study_id
+                - clinical_study.phase
+      
+      - name: studies_by_status
+        business_name: Studies by Status
+        description: >-
+          Count of clinical studies grouped by lifecycle status (Recruiting, Active, Completed, Terminated, etc.).
+          This metric provides the distribution of studies across operational statuses. Use this metric for
+          portfolio status analysis and study lifecycle tracking.
+        return_type: integer
+        result_grain: one row per status
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  s.status,
+                  COUNT(s.study_id) AS study_count
+                FROM PHARMA_DEMO.CLINICAL_STUDY AS s
+                GROUP BY s.status
+              columns_used:
+                - clinical_study.study_id
+                - clinical_study.status
+      
+      - name: studies_by_sponsor
+        business_name: Studies by Sponsor
+        description: >-
+          Count of clinical studies grouped by sponsor organization. This metric provides the distribution of
+          studies across sponsors. Use this metric for sponsor-level portfolio analysis and study attribution.
+        return_type: integer
+        result_grain: one row per sponsor
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  s.sponsor,
+                  COUNT(s.study_id) AS study_count
+                FROM PHARMA_DEMO.CLINICAL_STUDY AS s
+                GROUP BY s.sponsor
+              columns_used:
+                - clinical_study.study_id
+                - clinical_study.sponsor
+      
+      - name: total_planned_enrollment
+        business_name: Total Planned Enrollment
+        description: >-
+          Sum of planned enrollment across all clinical studies. This metric represents the total target
+          enrollment across the study portfolio. Use this metric at the study grain only. Do not sum this
+          metric after joining to adverse events or study sites without proper aggregation, as this will
+          cause double-counting.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  SUM(s.planned_enrollment) AS total_planned_enrollment
+                FROM PHARMA_DEMO.CLINICAL_STUDY AS s
+              columns_used:
+                - clinical_study.planned_enrollment
+      
+      - name: total_site_enrollment
+        business_name: Total Site Enrollment
+        description: >-
+          Sum of actual enrollment across all study sites. This metric represents the total actual enrollment
+          achieved across all sites. Use this metric for enrollment tracking and site performance analysis.
+          Do not sum this metric after joining to adverse events without proper grouping by site_id.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  SUM(ss.enrollment_count) AS total_site_enrollment
+                FROM PHARMA_DEMO.STUDY_SITE AS ss
+              columns_used:
+                - study_site.enrollment_count
+      
+      - name: enrollment_by_site
+        business_name: Enrollment by Site
+        description: >-
+          Enrollment count grouped by study site. This metric provides the distribution of enrollment across
+          study sites. Use this metric for site-level enrollment analysis and site performance comparison.
+        return_type: integer
+        result_grain: one row per site
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  ss.site_id,
+                  ss.site_name,
+                  ss.city,
+                  ss.country_code,
+                  SUM(ss.enrollment_count) AS total_enrollment
+                FROM PHARMA_DEMO.STUDY_SITE AS ss
+                GROUP BY ss.site_id, ss.site_name, ss.city, ss.country_code
+              columns_used:
+                - study_site.site_id
+                - study_site.site_name
+                - study_site.city
+                - study_site.country_code
+                - study_site.enrollment_count
+      
+      - name: enrollment_by_country
+        business_name: Enrollment by Country
+        description: >-
+          Enrollment count grouped by country. This metric provides the geographic distribution of enrollment
+          at the country level. Use this metric for international enrollment analysis and geographic capacity
+          planning.
+        return_type: integer
+        result_grain: one row per country
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  ss.country_code,
+                  SUM(ss.enrollment_count) AS total_enrollment
+                FROM PHARMA_DEMO.STUDY_SITE AS ss
+                GROUP BY ss.country_code
+              columns_used:
+                - study_site.country_code
+                - study_site.enrollment_count
+      
+      - name: active_sites_by_study
+        business_name: Active Sites by Study
+        description: >-
+          Count of active study sites grouped by clinical study. This metric provides the number of active
+          sites per study. Use this metric to analyze site distribution across studies and identify studies
+          with broad or narrow site networks.
+        return_type: integer
+        result_grain: one row per study
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  ss.study_id,
+                  COUNT(ss.site_id) AS active_site_count
+                FROM PHARMA_DEMO.STUDY_SITE AS ss
+                WHERE ss.site_status = 'Active'
+                GROUP BY ss.study_id
+              columns_used:
+                - study_site.study_id
+                - study_site.site_id
+                - study_site.site_status
+      
+      - name: total_drug_products
+        business_name: Total Drug Products
+        description: >-
+          Total count of drug products. This metric represents the total number of pharmaceutical products
+          in the portfolio. Use this metric for portfolio size analysis and product volume tracking.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  COUNT(p.product_id) AS total_drug_products
+                FROM PHARMA_DEMO.DRUG_PRODUCT AS p
+              columns_used:
+                - drug_product.product_id
+      
+      - name: products_by_therapeutic_area
+        business_name: Products by Therapeutic Area
+        description: >-
+          Count of drug products grouped by therapeutic area. This metric provides the distribution of products
+          across therapeutic categories. Use this metric for therapeutic area portfolio analysis and product
+          segmentation.
+        return_type: integer
+        result_grain: one row per therapeutic area
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  p.therapeutic_area,
+                  COUNT(p.product_id) AS product_count
+                FROM PHARMA_DEMO.DRUG_PRODUCT AS p
+                GROUP BY p.therapeutic_area
+              columns_used:
+                - drug_product.product_id
+                - drug_product.therapeutic_area
+      
+      - name: products_by_manufacturer
+        business_name: Products by Manufacturer
+        description: >-
+          Count of drug products grouped by manufacturer. This metric provides the distribution of products
+          across manufacturers. Use this metric for manufacturer-level portfolio analysis and product attribution.
+        return_type: integer
+        result_grain: one row per manufacturer
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  p.manufacturer,
+                  COUNT(p.product_id) AS product_count
+                FROM PHARMA_DEMO.DRUG_PRODUCT AS p
+                GROUP BY p.manufacturer
+              columns_used:
+                - drug_product.product_id
+                - drug_product.manufacturer
+      
+      - name: products_by_dosage_form
+        business_name: Products by Dosage Form
+        description: >-
+          Count of drug products grouped by dosage form (Tablet, Capsule, Injection, etc.). This metric provides
+          the distribution of products across formulation types. Use this metric for formulation portfolio analysis
+          and product characteristics analysis.
+        return_type: integer
+        result_grain: one row per dosage form
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  p.dosage_form,
+                  COUNT(p.product_id) AS product_count
+                FROM PHARMA_DEMO.DRUG_PRODUCT AS p
+                GROUP BY p.dosage_form
+              columns_used:
+                - drug_product.product_id
+                - drug_product.dosage_form
+      
+      - name: total_indications
+        business_name: Total Indications
+        description: >-
+          Total count of medical indications. This metric represents the total number of disease conditions
+          in the indication master data. Use this metric for indication portfolio size analysis.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  COUNT(i.indication_id) AS total_indications
+                FROM PHARMA_DEMO.INDICATION AS i
+              columns_used:
+                - indication.indication_id
+      
+      - name: indications_by_therapeutic_area
+        business_name: Indications by Therapeutic Area
+        description: >-
+          Count of medical indications grouped by therapeutic area. This metric provides the distribution of
+          indications across therapeutic categories. Use this metric for therapeutic area indication analysis
+          and portfolio segmentation.
+        return_type: integer
+        result_grain: one row per therapeutic area
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  i.therapeutic_area,
+                  COUNT(i.indication_id) AS indication_count
+                FROM PHARMA_DEMO.INDICATION AS i
+                GROUP BY i.therapeutic_area
+              columns_used:
+                - indication.indication_id
+                - indication.therapeutic_area
+      
+      - name: average_study_duration_days
+        business_name: Average Study Duration (Days)
+        description: >-
+          Average number of days between study start date and end date for completed studies. This metric
+          calculates the mean duration of clinical studies that have both start_date and end_date populated.
+          Use this metric to analyze study timeline patterns and identify typical study durations by phase
+          or therapeutic area.
+        return_type: decimal
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  AVG(DATEDIFF(day, s.start_date, s.end_date)) AS average_study_duration_days
+                FROM PHARMA_DEMO.CLINICAL_STUDY AS s
+                WHERE s.start_date IS NOT NULL AND s.end_date IS NOT NULL
+              columns_used:
+                - clinical_study.start_date
+                - clinical_study.end_date
+      
+      - name: distinct_subjects_with_adverse_events
+        business_name: Distinct Subjects with Adverse Events
+        description: >-
+          Count of distinct study subjects who experienced at least one adverse event. This metric uses
+          distinct count on subject_id to identify unique subjects. Use this metric to calculate subject-level
+          adverse event rates and analyze the proportion of subjects experiencing adverse events.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  COUNT(DISTINCT ae.subject_id) AS distinct_subjects_with_adverse_events
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+              columns_used:
+                - adverse_event.subject_id
+      
+      - name: adverse_events_per_subject
+        business_name: Adverse Events per Subject
+        description: >-
+          Average number of adverse events per subject. This metric calculates the mean number of adverse
+          events experienced by each study subject. Use this metric to analyze the burden of adverse events
+          at the subject level and identify products or studies with higher per-subject adverse event rates.
+        return_type: decimal
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SNOWFLAKE
+              expression: |
+                SELECT
+                  CASE
+                    WHEN COUNT(DISTINCT ae.subject_id) = 0 THEN 0
+                    ELSE COUNT(ae.ae_id) * 1.0 / COUNT(DISTINCT ae.subject_id)
+                  END AS adverse_events_per_subject
+                FROM PHARMA_DEMO.ADVERSE_EVENT AS ae
+              columns_used:
+                - adverse_event.ae_id
+                - adverse_event.subject_id
