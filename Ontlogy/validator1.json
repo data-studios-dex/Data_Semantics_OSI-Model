@@ -1,0 +1,35 @@
+{
+  "overall_validation_summary": {
+    "overall_validation_score": "<number: 0-100>",
+    "accuracy_score": "<number: 0-100>",
+    "efficiency_score": "<number: 0-100>",
+    "completeness_score": "<number: 0-100>",
+    "overall_status": "<PASS | FAIL | WARN>"
+  },
+  "assessments": {
+    "completeness": [
+      {
+        "severity": "<Low | Medium | High | Critical>",
+        "area": "<string: e.g., Input Validation | Object Coverage | Attribute Coverage | Relationship Coverage | Documentation Coverage>",
+        "issue": "<string>",
+        "recommendation": "<string>"
+      }
+    ],
+    "accuracy": [
+      {
+        "severity": "<Low | Medium | High | Critical>",
+        "area": "<string: e.g., Source Traceability Accuracy | Metadata Accuracy | Technical Accuracy | Naming Convention Consistency | Duplicate Detection>",
+        "issue": "<string>",
+        "recommendation": "<string>"
+      }
+    ],
+    "efficiency": [
+      {
+        "severity": "<Low | Medium | High | Critical>",
+        "area": "<string: e.g., Structural Efficiency | Reusability | Redundant Metadata | Duplicate Documentation | Unnecessary Complexity>",
+        "issue": "<string>",
+        "recommendation": "<string>"
+      }
+    ]
+  }
+}
