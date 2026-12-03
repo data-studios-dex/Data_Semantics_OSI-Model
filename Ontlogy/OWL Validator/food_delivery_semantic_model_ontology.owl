@@ -24,16 +24,15 @@
 
     <!--
         Source file   : Food-delivery-Context (1) (1).yaml
-        Detected format: OSI Semantic Model (Format A), version 1.0
-        Excluded datasets: none (no load_audit dataset present)
-        Icon choices outside known table: CustomerAddress 📍 U+1F4CD, RestaurantCategory 📂 U+1F4C2,
-            RestaurantCategoryMap 🗂 — replaced with 📊 U+1F4CA (no U+FE0F chars),
-            MenuSection 📄 U+1F4C4, MenuItem 🍽 — replaced with 💊 U+1F48A (single codepoint emoji),
-            OperatingHour 📅 U+1F4C5, Promotion 💰 U+1F4B0, OrderPromotion 📈 U+1F4C8,
-            Delivery 🚚 U+1F69A, DeliveryAgent 🏢 U+1F3E2, AgentPayout 💳 U+1F4B3,
-            Review 📊 — conflict resolved to 👥 U+1F465, SupportTicket 🚨 U+1F6A8
-        Standalone metrics and ai_context sections: NOT converted (per specification)
-        Classes: 18 | Data properties: 163 | Measure properties: 32 | Object properties: 50 | Data bindings: 18
+        Detected format: OSI Semantic Model (Format A)
+        Excluded datasets: none (no load_audit dataset found)
+        Icon choices outside known table: CustomerAddress 📍 U+1F4CD, Restaurant 🏢 U+1F3E2,
+            RestaurantCategory 📂 U+1F4C2, RestaurantCategoryMap 🔑 U+1F511,
+            MenuSection 📄 U+1F4C4, MenuItem 📦 U+1F4E6, OperatingHour 📅 U+1F4C5,
+            OrderPromotion 💰 U+1F4B0, Delivery 🚚 U+1F69A, DeliveryAgent 👥 U+1F465,
+            AgentPayout 💳 U+1F4B3, Review 📊 U+1F4CA, SupportTicket 🚨 U+1F6A8,
+            Promotion 📈 U+1F4C8
+        Classes: 18 | Data properties: 175 | Measure properties: 28 | Object properties: 50 | Data bindings: 18
     -->
 
     <!-- ============================================================
@@ -75,7 +74,7 @@
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/Customer">
         <rdfs:label>Customer</rdfs:label>
         <skos:prefLabel>Customers</skos:prefLabel>
-        <rdfs:comment>A registered user of the food delivery platform with a profile, account status, and preferences.</rdfs:comment>
+        <rdfs:comment>A registered user of the food delivery platform who places orders and receives deliveries.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
         <ont:icon>👤</ont:icon>
         <ont:iconCode>U+1F464</ont:iconCode>
@@ -85,7 +84,7 @@
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/CustomerAddress">
         <rdfs:label>CustomerAddress</rdfs:label>
         <skos:prefLabel>Customer Addresses</skos:prefLabel>
-        <rdfs:comment>A delivery address associated with a customer, including street, city, and geographic coordinates.</rdfs:comment>
+        <rdfs:comment>A delivery address associated with a customer account on the platform.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
         <ont:icon>📍</ont:icon>
         <ont:iconCode>U+1F4CD</ont:iconCode>
@@ -95,17 +94,17 @@
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/Restaurant">
         <rdfs:label>Restaurant</rdfs:label>
         <skos:prefLabel>Restaurants</skos:prefLabel>
-        <rdfs:comment>A food service establishment registered on the platform with location, ratings, and operational settings.</rdfs:comment>
+        <rdfs:comment>A food service establishment registered on the platform that fulfills customer orders.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
-        <ont:icon>🏭</ont:icon>
-        <ont:iconCode>U+1F3ED</ont:iconCode>
+        <ont:icon>🏢</ont:icon>
+        <ont:iconCode>U+1F3E2</ont:iconCode>
         <ont:color>#00B7C3</ont:color>
     </owl:Class>
 
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/RestaurantCategory">
         <rdfs:label>RestaurantCategory</rdfs:label>
         <skos:prefLabel>Restaurant Categories</skos:prefLabel>
-        <rdfs:comment>A classification label for restaurants by cuisine type or service style.</rdfs:comment>
+        <rdfs:comment>A classification label that groups restaurants by cuisine type or service style.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
         <ont:icon>📂</ont:icon>
         <ont:iconCode>U+1F4C2</ont:iconCode>
@@ -117,8 +116,8 @@
         <skos:prefLabel>Restaurant Category Map</skos:prefLabel>
         <rdfs:comment>A many-to-many mapping record linking a restaurant to one of its assigned categories.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
-        <ont:icon>📊</ont:icon>
-        <ont:iconCode>U+1F4CA</ont:iconCode>
+        <ont:icon>🔑</ont:icon>
+        <ont:iconCode>U+1F511</ont:iconCode>
         <ont:color>#CA5010</ont:color>
     </owl:Class>
 
@@ -135,17 +134,17 @@
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/MenuItem">
         <rdfs:label>MenuItem</rdfs:label>
         <skos:prefLabel>Menu Items</skos:prefLabel>
-        <rdfs:comment>A food or beverage item offered by a restaurant with pricing, dietary attributes, and availability status.</rdfs:comment>
+        <rdfs:comment>A food or beverage item offered by a restaurant that customers can add to their orders.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
-        <ont:icon>💊</ont:icon>
-        <ont:iconCode>U+1F48A</ont:iconCode>
+        <ont:icon>📦</ont:icon>
+        <ont:iconCode>U+1F4E6</ont:iconCode>
         <ont:color>#D83B01</ont:color>
     </owl:Class>
 
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/OperatingHour">
         <rdfs:label>OperatingHour</rdfs:label>
         <skos:prefLabel>Operating Hours</skos:prefLabel>
-        <rdfs:comment>A record defining the open and close times for a restaurant on a specific day of the week.</rdfs:comment>
+        <rdfs:comment>A record defining the opening and closing times for a restaurant on a specific day of the week.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
         <ont:icon>📅</ont:icon>
         <ont:iconCode>U+1F4C5</ont:iconCode>
@@ -155,7 +154,7 @@
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/Order">
         <rdfs:label>Order</rdfs:label>
         <skos:prefLabel>Orders</skos:prefLabel>
-        <rdfs:comment>A customer purchase transaction capturing totals, fees, status, and timestamps for a food delivery request.</rdfs:comment>
+        <rdfs:comment>A customer purchase transaction placed with a restaurant through the platform.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
         <ont:icon>🧾</ont:icon>
         <ont:iconCode>U+1F9FE</ont:iconCode>
@@ -165,7 +164,7 @@
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/OrderItem">
         <rdfs:label>OrderItem</rdfs:label>
         <skos:prefLabel>Order Items</skos:prefLabel>
-        <rdfs:comment>A single line item within a customer order representing a menu item, its quantity, and its price.</rdfs:comment>
+        <rdfs:comment>A single line item within a customer order representing a specific menu item and quantity.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
         <ont:icon>🛒</ont:icon>
         <ont:iconCode>U+1F6D2</ont:iconCode>
@@ -175,27 +174,27 @@
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/Promotion">
         <rdfs:label>Promotion</rdfs:label>
         <skos:prefLabel>Promotions</skos:prefLabel>
-        <rdfs:comment>A discount offer with eligibility rules, validity dates, and usage limits available to customers.</rdfs:comment>
+        <rdfs:comment>A discount offer with eligibility rules and usage limits that customers can apply to orders.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
-        <ont:icon>💰</ont:icon>
-        <ont:iconCode>U+1F4B0</ont:iconCode>
+        <ont:icon>📈</ont:icon>
+        <ont:iconCode>U+1F4C8</ont:iconCode>
         <ont:color>#8E562E</ont:color>
     </owl:Class>
 
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/OrderPromotion">
         <rdfs:label>OrderPromotion</rdfs:label>
         <skos:prefLabel>Order Promotions</skos:prefLabel>
-        <rdfs:comment>A record of a promotion applied to a specific order, capturing the discount amount and application time.</rdfs:comment>
+        <rdfs:comment>A record of a promotion that was applied to a specific customer order.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
-        <ont:icon>📈</ont:icon>
-        <ont:iconCode>U+1F4C8</ont:iconCode>
+        <ont:icon>💰</ont:icon>
+        <ont:iconCode>U+1F4B0</ont:iconCode>
         <ont:color>#767676</ont:color>
     </owl:Class>
 
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/Delivery">
         <rdfs:label>Delivery</rdfs:label>
         <skos:prefLabel>Deliveries</skos:prefLabel>
-        <rdfs:comment>A delivery record tracking the agent, status, timing, and distance for fulfilling a customer order.</rdfs:comment>
+        <rdfs:comment>A record tracking the physical transport of an order from a restaurant to a customer.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
         <ont:icon>🚚</ont:icon>
         <ont:iconCode>U+1F69A</ont:iconCode>
@@ -205,17 +204,17 @@
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/DeliveryAgent">
         <rdfs:label>DeliveryAgent</rdfs:label>
         <skos:prefLabel>Delivery Agents</skos:prefLabel>
-        <rdfs:comment>A courier registered on the platform with vehicle information, ratings, and performance metrics.</rdfs:comment>
+        <rdfs:comment>A courier registered on the platform who picks up and delivers orders to customers.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
-        <ont:icon>🏢</ont:icon>
-        <ont:iconCode>U+1F3E2</ont:iconCode>
+        <ont:icon>👥</ont:icon>
+        <ont:iconCode>U+1F465</ont:iconCode>
         <ont:color>#107C10</ont:color>
     </owl:Class>
 
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/AgentPayout">
         <rdfs:label>AgentPayout</rdfs:label>
         <skos:prefLabel>Agent Payouts</skos:prefLabel>
-        <rdfs:comment>A payout record for a delivery agent covering base pay, bonuses, tips, and total earnings for a delivery.</rdfs:comment>
+        <rdfs:comment>A financial disbursement record capturing earnings paid to a delivery agent for a completed delivery.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
         <ont:icon>💳</ont:icon>
         <ont:iconCode>U+1F4B3</ont:iconCode>
@@ -225,27 +224,27 @@
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/Payment">
         <rdfs:label>Payment</rdfs:label>
         <skos:prefLabel>Payments</skos:prefLabel>
-        <rdfs:comment>A payment transaction record for an order including method, amount, status, and processing timestamp.</rdfs:comment>
+        <rdfs:comment>A financial transaction record capturing the payment made by a customer for an order.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
-        <ont:icon>💉</ont:icon>
-        <ont:iconCode>U+1F489</ont:iconCode>
+        <ont:icon>💳</ont:icon>
+        <ont:iconCode>U+1F4B3</ont:iconCode>
         <ont:color>#5C2D91</ont:color>
     </owl:Class>
 
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/Review">
         <rdfs:label>Review</rdfs:label>
         <skos:prefLabel>Reviews</skos:prefLabel>
-        <rdfs:comment>A customer-submitted evaluation of an order covering food quality, delivery experience, and overall satisfaction.</rdfs:comment>
+        <rdfs:comment>A customer-submitted evaluation of an order experience covering food quality, delivery, and overall satisfaction.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
-        <ont:icon>👥</ont:icon>
-        <ont:iconCode>U+1F465</ont:iconCode>
+        <ont:icon>📊</ont:icon>
+        <ont:iconCode>U+1F4CA</ont:iconCode>
         <ont:color>#CA5010</ont:color>
     </owl:Class>
 
     <owl:Class rdf:about="http://example.org/ontology/food-delivery-semantic-model/SupportTicket">
         <rdfs:label>SupportTicket</rdfs:label>
         <skos:prefLabel>Support Tickets</skos:prefLabel>
-        <rdfs:comment>A customer support request linked to an order, tracking the issue category, priority, status, and resolution.</rdfs:comment>
+        <rdfs:comment>A customer service request raised to report an issue related to an order or platform experience.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/food-delivery-semantic-model/"/>
         <ont:icon>🚨</ont:icon>
         <ont:iconCode>U+1F6A8</ont:iconCode>
@@ -1940,7 +1939,7 @@
          OBJECT PROPERTIES (RELATIONSHIPS)
          ============================================================ -->
 
-    <!-- orders_to_customers: Order -> Customer (many-to-one) -->
+    <!-- orders_to_customers -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/order_placed_by_customer">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -1971,7 +1970,7 @@
         <ont:sourceRelationship>orders_to_customers</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- orders_to_restaurants: Order -> Restaurant (many-to-one) -->
+    <!-- orders_to_restaurants -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/order_belongs_to_restaurant">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -1992,7 +1991,7 @@
         <rdfs:label>hasOrder</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Restaurant"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Order"/>
-        <rdfs:comment>A restaurant fulfills one or more orders.</rdfs:comment>
+        <rdfs:comment>A restaurant receives one or more orders.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/order_belongs_to_restaurant"/>
         <ont:cardinality>one-to-many</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2002,7 +2001,7 @@
         <ont:sourceRelationship>orders_to_restaurants</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- orders_to_order_items: OrderItem -> Order (many-to-one, input is one_to_many from orders side) -->
+    <!-- orders_to_order_items (one_to_many: order is ONE, orderItem is MANY) -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/orderItem_belongs_to_order">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -2033,7 +2032,7 @@
         <ont:sourceRelationship>orders_to_order_items</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- order_items_to_menu_items: OrderItem -> MenuItem (many-to-one) -->
+    <!-- order_items_to_menu_items -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/orderItem_refers_to_menuItem">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -2054,7 +2053,7 @@
         <rdfs:label>appearsIn</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/MenuItem"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/OrderItem"/>
-        <rdfs:comment>A menu item can appear in multiple order items.</rdfs:comment>
+        <rdfs:comment>A menu item appears in one or more order items.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/orderItem_refers_to_menuItem"/>
         <ont:cardinality>one-to-many</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2064,7 +2063,7 @@
         <ont:sourceRelationship>order_items_to_menu_items</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- menu_items_to_menu_sections: MenuItem -> MenuSection (many-to-one) -->
+    <!-- menu_items_to_menu_sections -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/menuItem_belongs_to_menuSection">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -2095,11 +2094,11 @@
         <ont:sourceRelationship>menu_items_to_menu_sections</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- menu_items_to_restaurants: MenuItem -> Restaurant (many-to-one) -->
+    <!-- menu_items_to_restaurants -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/menuItem_belongs_to_restaurant">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:label>offeredBy</rdfs:label>
+        <rdfs:label>belongsTo</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/MenuItem"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Restaurant"/>
         <rdfs:comment>A menu item is offered by exactly one restaurant.</rdfs:comment>
@@ -2126,7 +2125,7 @@
         <ont:sourceRelationship>menu_items_to_restaurants</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- menu_sections_to_restaurants: MenuSection -> Restaurant (many-to-one) -->
+    <!-- menu_sections_to_restaurants -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/menuSection_belongs_to_restaurant">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -2157,7 +2156,7 @@
         <ont:sourceRelationship>menu_sections_to_restaurants</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- orders_to_deliveries: Delivery -> Order (one-to-one) -->
+    <!-- orders_to_deliveries (one_to_one: delivery is MANY side per convention) -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/delivery_belongs_to_order">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -2188,11 +2187,11 @@
         <ont:sourceRelationship>orders_to_deliveries</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- deliveries_to_delivery_agents: Delivery -> DeliveryAgent (many-to-one) -->
+    <!-- deliveries_to_delivery_agents -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/delivery_belongs_to_deliveryAgent">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:label>handledBy</rdfs:label>
+        <rdfs:label>belongsTo</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Delivery"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/DeliveryAgent"/>
         <rdfs:comment>A delivery is handled by exactly one delivery agent.</rdfs:comment>
@@ -2219,7 +2218,7 @@
         <ont:sourceRelationship>deliveries_to_delivery_agents</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- deliveries_to_agent_payouts: AgentPayout -> Delivery (one-to-one) -->
+    <!-- deliveries_to_agent_payouts (one_to_one) -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/agentPayout_belongs_to_delivery">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -2250,11 +2249,11 @@
         <ont:sourceRelationship>deliveries_to_agent_payouts</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- agent_payouts_to_delivery_agents: AgentPayout -> DeliveryAgent (many-to-one) -->
+    <!-- agent_payouts_to_delivery_agents -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/agentPayout_belongs_to_deliveryAgent">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:label>paidTo</rdfs:label>
+        <rdfs:label>belongsTo</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/AgentPayout"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/DeliveryAgent"/>
         <rdfs:comment>An agent payout is paid to exactly one delivery agent.</rdfs:comment>
@@ -2271,7 +2270,7 @@
         <rdfs:label>hasAgentPayout</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/DeliveryAgent"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/AgentPayout"/>
-        <rdfs:comment>A delivery agent receives one or more payouts.</rdfs:comment>
+        <rdfs:comment>A delivery agent receives one or more agent payouts.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/agentPayout_belongs_to_deliveryAgent"/>
         <ont:cardinality>one-to-many</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2281,7 +2280,7 @@
         <ont:sourceRelationship>agent_payouts_to_delivery_agents</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- orders_to_payments: Payment -> Order (one-to-one) -->
+    <!-- orders_to_payments (one_to_one) -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/payment_settles_order">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -2302,7 +2301,7 @@
         <rdfs:label>paidBy</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Order"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Payment"/>
-        <rdfs:comment>An order has at most one payment record.</rdfs:comment>
+        <rdfs:comment>An order is settled by at most one payment.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/payment_settles_order"/>
         <ont:cardinality>one-to-one</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2312,7 +2311,7 @@
         <ont:sourceRelationship>orders_to_payments</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- orders_to_order_promotions: OrderPromotion -> Order (many-to-one, input one_to_many from orders) -->
+    <!-- orders_to_order_promotions (one_to_many) -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/orderPromotion_belongs_to_order">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -2343,11 +2342,11 @@
         <ont:sourceRelationship>orders_to_order_promotions</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- order_promotions_to_promotions: OrderPromotion -> Promotion (many-to-one) -->
+    <!-- order_promotions_to_promotions -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/orderPromotion_belongs_to_promotion">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:label>usesPromotion</rdfs:label>
+        <rdfs:label>belongsTo</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/OrderPromotion"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Promotion"/>
         <rdfs:comment>An order promotion references exactly one promotion definition.</rdfs:comment>
@@ -2364,7 +2363,7 @@
         <rdfs:label>hasOrderPromotion</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Promotion"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/OrderPromotion"/>
-        <rdfs:comment>A promotion can be applied to multiple orders.</rdfs:comment>
+        <rdfs:comment>A promotion is referenced by one or more order promotions.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/orderPromotion_belongs_to_promotion"/>
         <ont:cardinality>one-to-many</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2374,11 +2373,11 @@
         <ont:sourceRelationship>order_promotions_to_promotions</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- orders_to_reviews: Review -> Order (one-to-one) -->
+    <!-- orders_to_reviews (one_to_one) -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/review_belongs_to_order">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:label>reviewsOrder</rdfs:label>
+        <rdfs:label>belongsTo</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Review"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Order"/>
         <rdfs:comment>A review is associated with exactly one order.</rdfs:comment>
@@ -2395,7 +2394,7 @@
         <rdfs:label>hasReview</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Order"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Review"/>
-        <rdfs:comment>An order has at most one review.</rdfs:comment>
+        <rdfs:comment>An order can have at most one review.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/review_belongs_to_order"/>
         <ont:cardinality>one-to-one</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2405,11 +2404,11 @@
         <ont:sourceRelationship>orders_to_reviews</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- reviews_to_customers: Review -> Customer (many-to-one) -->
+    <!-- reviews_to_customers -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/review_belongs_to_customer">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:label>submittedBy</rdfs:label>
+        <rdfs:label>belongsTo</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Review"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Customer"/>
         <rdfs:comment>A review is submitted by exactly one customer.</rdfs:comment>
@@ -2426,7 +2425,7 @@
         <rdfs:label>hasReview</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Customer"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Review"/>
-        <rdfs:comment>A customer can submit multiple reviews.</rdfs:comment>
+        <rdfs:comment>A customer submits one or more reviews.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/review_belongs_to_customer"/>
         <ont:cardinality>one-to-many</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2436,11 +2435,11 @@
         <ont:sourceRelationship>reviews_to_customers</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- reviews_to_restaurants: Review -> Restaurant (many-to-one) -->
+    <!-- reviews_to_restaurants -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/review_belongs_to_restaurant">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:label>evaluatesRestaurant</rdfs:label>
+        <rdfs:label>belongsTo</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Review"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Restaurant"/>
         <rdfs:comment>A review evaluates exactly one restaurant.</rdfs:comment>
@@ -2457,7 +2456,7 @@
         <rdfs:label>hasReview</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Restaurant"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Review"/>
-        <rdfs:comment>A restaurant can receive multiple reviews.</rdfs:comment>
+        <rdfs:comment>A restaurant receives one or more reviews.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/review_belongs_to_restaurant"/>
         <ont:cardinality>one-to-many</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2467,11 +2466,11 @@
         <ont:sourceRelationship>reviews_to_restaurants</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- reviews_to_delivery_agents: Review -> DeliveryAgent (many-to-one) -->
+    <!-- reviews_to_delivery_agents -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/review_belongs_to_deliveryAgent">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:label>evaluatesAgent</rdfs:label>
+        <rdfs:label>belongsTo</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Review"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/DeliveryAgent"/>
         <rdfs:comment>A review evaluates exactly one delivery agent.</rdfs:comment>
@@ -2488,7 +2487,7 @@
         <rdfs:label>hasReview</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/DeliveryAgent"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Review"/>
-        <rdfs:comment>A delivery agent can receive multiple reviews.</rdfs:comment>
+        <rdfs:comment>A delivery agent receives one or more reviews.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/review_belongs_to_deliveryAgent"/>
         <ont:cardinality>one-to-many</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2498,7 +2497,7 @@
         <ont:sourceRelationship>reviews_to_delivery_agents</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- orders_to_support_tickets: SupportTicket -> Order (many-to-one, input one_to_many from orders) -->
+    <!-- orders_to_support_tickets (one_to_many) -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/supportTicket_belongs_to_order">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -2529,11 +2528,11 @@
         <ont:sourceRelationship>orders_to_support_tickets</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- support_tickets_to_customers: SupportTicket -> Customer (many-to-one) -->
+    <!-- support_tickets_to_customers -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/supportTicket_belongs_to_customer">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:label>raisedBy</rdfs:label>
+        <rdfs:label>belongsTo</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/SupportTicket"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Customer"/>
         <rdfs:comment>A support ticket is raised by exactly one customer.</rdfs:comment>
@@ -2550,7 +2549,7 @@
         <rdfs:label>hasSupportTicket</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Customer"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/SupportTicket"/>
-        <rdfs:comment>A customer can raise multiple support tickets.</rdfs:comment>
+        <rdfs:comment>A customer raises one or more support tickets.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/supportTicket_belongs_to_customer"/>
         <ont:cardinality>one-to-many</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2560,14 +2559,14 @@
         <ont:sourceRelationship>support_tickets_to_customers</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- restaurants_to_restaurant_category_map: RestaurantCategoryMap -> Restaurant (many-to-one, input one_to_many from restaurants) -->
+    <!-- restaurants_to_restaurant_category_map (one_to_many) -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/restaurantCategoryMap_belongs_to_restaurant">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
         <rdfs:label>belongsTo</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/RestaurantCategoryMap"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/Restaurant"/>
-        <rdfs:comment>A restaurant-category mapping references exactly one restaurant.</rdfs:comment>
+        <rdfs:comment>A restaurant-category mapping belongs to exactly one restaurant.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/restaurant_has_restaurantCategoryMap"/>
         <ont:cardinality>many-to-one</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2591,14 +2590,14 @@
         <ont:sourceRelationship>restaurants_to_restaurant_category_map</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- restaurant_category_map_to_restaurant_categories: RestaurantCategoryMap -> RestaurantCategory (many-to-one) -->
+    <!-- restaurant_category_map_to_restaurant_categories -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/restaurantCategoryMap_belongs_to_restaurantCategory">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-        <rdfs:label>referencesCategory</rdfs:label>
+        <rdfs:label>belongsTo</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/RestaurantCategoryMap"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/RestaurantCategory"/>
-        <rdfs:comment>A restaurant-category mapping references exactly one restaurant category.</rdfs:comment>
+        <rdfs:comment>A restaurant-category mapping references exactly one category.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/restaurantCategory_has_restaurantCategoryMap"/>
         <ont:cardinality>many-to-one</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2612,7 +2611,7 @@
         <rdfs:label>hasRestaurantCategoryMap</rdfs:label>
         <rdfs:domain rdf:resource="http://example.org/ontology/food-delivery-semantic-model/RestaurantCategory"/>
         <rdfs:range rdf:resource="http://example.org/ontology/food-delivery-semantic-model/RestaurantCategoryMap"/>
-        <rdfs:comment>A restaurant category can be referenced by multiple mappings.</rdfs:comment>
+        <rdfs:comment>A restaurant category is referenced by one or more category mappings.</rdfs:comment>
         <owl:inverseOf rdf:resource="http://example.org/ontology/food-delivery-semantic-model/restaurantCategoryMap_belongs_to_restaurantCategory"/>
         <ont:cardinality>one-to-many</ont:cardinality>
         <ont:cardinalitySource>declared</ont:cardinalitySource>
@@ -2622,7 +2621,7 @@
         <ont:sourceRelationship>restaurant_category_map_to_restaurant_categories</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- restaurants_to_operating_hours: OperatingHour -> Restaurant (many-to-one, input one_to_many from restaurants) -->
+    <!-- restaurants_to_operating_hours (one_to_many) -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/operatingHour_belongs_to_restaurant">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -2653,7 +2652,7 @@
         <ont:sourceRelationship>restaurants_to_operating_hours</ont:sourceRelationship>
     </owl:ObjectProperty>
 
-    <!-- customers_to_customer_addresses: CustomerAddress -> Customer (many-to-one, input one_to_many from customers) -->
+    <!-- customers_to_customer_addresses (one_to_many) -->
 
     <owl:ObjectProperty rdf:about="http://example.org/ontology/food-delivery-semantic-model/customerAddress_belongs_to_customer">
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
@@ -2742,10 +2741,6 @@
         <ont:columnMapping>minOrderAmount=min_order_amount</ont:columnMapping>
         <ont:columnMapping>isActive=is_active</ont:columnMapping>
         <ont:columnMapping>createdAt=created_at</ont:columnMapping>
-        <ont:columnMapping>avgRating=avg_rating</ont:columnMapping>
-        <ont:columnMapping>totalReviews=total_reviews</ont:columnMapping>
-        <ont:columnMapping>avgDeliveryTimeMin=avg_delivery_time_min</ont:columnMapping>
-        <ont:columnMapping>deliveryFee=delivery_fee</ont:columnMapping>
     </ont:DataBinding>
 
     <ont:DataBinding rdf:about="http://example.org/ontology/food-delivery-semantic-model/binding_restaurantCategory">
@@ -2796,8 +2791,6 @@
         <ont:columnMapping>spiceLevel=spice_level</ont:columnMapping>
         <ont:columnMapping>isAvailable=is_available</ont:columnMapping>
         <ont:columnMapping>isPopular=is_popular</ont:columnMapping>
-        <ont:columnMapping>price=price</ont:columnMapping>
-        <ont:columnMapping>calories=calories</ont:columnMapping>
     </ont:DataBinding>
 
     <ont:DataBinding rdf:about="http://example.org/ontology/food-delivery-semantic-model/binding_operatingHour">
@@ -2830,11 +2823,6 @@
         <ont:columnMapping>cancellationReason=cancellation_reason</ont:columnMapping>
         <ont:columnMapping>isScheduled=is_scheduled</ont:columnMapping>
         <ont:columnMapping>channel=channel</ont:columnMapping>
-        <ont:columnMapping>subtotal=subtotal</ont:columnMapping>
-        <ont:columnMapping>deliveryFee=delivery_fee</ont:columnMapping>
-        <ont:columnMapping>tax=tax</ont:columnMapping>
-        <ont:columnMapping>tip=tip</ont:columnMapping>
-        <ont:columnMapping>totalAmount=total_amount</ont:columnMapping>
     </ont:DataBinding>
 
     <ont:DataBinding rdf:about="http://example.org/ontology/food-delivery-semantic-model/binding_orderItem">
@@ -2847,9 +2835,6 @@
         <ont:columnMapping>itemId=item_id</ont:columnMapping>
         <ont:columnMapping>itemName=item_name</ont:columnMapping>
         <ont:columnMapping>specialInstructions=special_instructions</ont:columnMapping>
-        <ont:columnMapping>quantity=quantity</ont:columnMapping>
-        <ont:columnMapping>unitPrice=unit_price</ont:columnMapping>
-        <ont:columnMapping>lineTotal=line_total</ont:columnMapping>
     </ont:DataBinding>
 
     <ont:DataBinding rdf:about="http://example.org/ontology/food-delivery-semantic-model/binding_promotion">
@@ -2868,7 +2853,6 @@
         <ont:columnMapping>endDate=end_date</ont:columnMapping>
         <ont:columnMapping>isActive=is_active</ont:columnMapping>
         <ont:columnMapping>usageLimit=usage_limit</ont:columnMapping>
-        <ont:columnMapping>timesUsed=times_used</ont:columnMapping>
     </ont:DataBinding>
 
     <ont:DataBinding rdf:about="http://example.org/ontology/food-delivery-semantic-model/binding_orderPromotion">
@@ -2880,7 +2864,6 @@
         <ont:columnMapping>orderId=order_id</ont:columnMapping>
         <ont:columnMapping>promotionId=promotion_id</ont:columnMapping>
         <ont:columnMapping>appliedAt=applied_at</ont:columnMapping>
-        <ont:columnMapping>discountAmount=discount_amount</ont:columnMapping>
     </ont:DataBinding>
 
     <ont:DataBinding rdf:about="http://example.org/ontology/food-delivery-semantic-model/binding_delivery">
@@ -2894,9 +2877,6 @@
         <ont:columnMapping>deliveryStatus=delivery_status</ont:columnMapping>
         <ont:columnMapping>pickupTime=pickup_time</ont:columnMapping>
         <ont:columnMapping>deliveredTime=delivered_time</ont:columnMapping>
-        <ont:columnMapping>distanceKm=distance_km</ont:columnMapping>
-        <ont:columnMapping>estimatedTimeMin=estimated_time_min</ont:columnMapping>
-        <ont:columnMapping>actualTimeMin=actual_time_min</ont:columnMapping>
     </ont:DataBinding>
 
     <ont:DataBinding rdf:about="http://example.org/ontology/food-delivery-semantic-model/binding_deliveryAgent">
@@ -2915,8 +2895,6 @@
         <ont:columnMapping>state=state</ont:columnMapping>
         <ont:columnMapping>isActive=is_active</ont:columnMapping>
         <ont:columnMapping>joinedAt=joined_at</ont:columnMapping>
-        <ont:columnMapping>avgRating=avg_rating</ont:columnMapping>
-        <ont:columnMapping>totalDeliveries=total_deliveries</ont:columnMapping>
     </ont:DataBinding>
 
     <ont:DataBinding rdf:about="http://example.org/ontology/food-delivery-semantic-model/binding_agentPayout">
@@ -2929,10 +2907,6 @@
         <ont:columnMapping>agentId=agent_id</ont:columnMapping>
         <ont:columnMapping>payoutStatus=payout_status</ont:columnMapping>
         <ont:columnMapping>payoutDate=payout_date</ont:columnMapping>
-        <ont:columnMapping>basePay=base_pay</ont:columnMapping>
-        <ont:columnMapping>distanceBonus=distance_bonus</ont:columnMapping>
-        <ont:columnMapping>tipAmount=tip_amount</ont:columnMapping>
-        <ont:columnMapping>totalPayout=total_payout</ont:columnMapping>
     </ont:DataBinding>
 
     <ont:DataBinding rdf:about="http://example.org/ontology/food-delivery-semantic-model/binding_payment">
@@ -2947,7 +2921,6 @@
         <ont:columnMapping>transactionId=transaction_id</ont:columnMapping>
         <ont:columnMapping>processedAt=processed_at</ont:columnMapping>
         <ont:columnMapping>cardLastFour=card_last_four</ont:columnMapping>
-        <ont:columnMapping>amount=amount</ont:columnMapping>
     </ont:DataBinding>
 
     <ont:DataBinding rdf:about="http://example.org/ontology/food-delivery-semantic-model/binding_review">
@@ -2963,9 +2936,6 @@
         <ont:columnMapping>comment=comment</ont:columnMapping>
         <ont:columnMapping>reviewedAt=reviewed_at</ont:columnMapping>
         <ont:columnMapping>isAnonymous=is_anonymous</ont:columnMapping>
-        <ont:columnMapping>foodRating=food_rating</ont:columnMapping>
-        <ont:columnMapping>deliveryRating=delivery_rating</ont:columnMapping>
-        <ont:columnMapping>overallRating=overall_rating</ont:columnMapping>
     </ont:DataBinding>
 
     <ont:DataBinding rdf:about="http://example.org/ontology/food-delivery-semantic-model/binding_supportTicket">
