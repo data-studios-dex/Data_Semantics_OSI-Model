@@ -1,0 +1,1135 @@
+version: "1.0"
+
+semantic_model:
+  - name: retail_modification_management
+    description: >-
+      Semantic model for retail modification management system tracking modifications,
+      tasks, impact assessments, baseline records, completion gates, subtasks, and audit events.
+      This model supports analytical queries across modification lifecycle, task execution,
+      impact analysis, compliance tracking, and audit trail analysis.
+    
+    ai_context:
+      instructions: >-
+        ## Dataset Grain and Purpose
+        
+        - **mod_record**: One row per modification record. This is the central entity representing
+          aircraft modifications with approval status, classifications, and regulatory information.
+          Primary key: mod_id.
+        
+        - **task_record**: One row per task. Tasks are work activities associated with modifications.
+          Each task belongs to one modification. Primary key: task_id. Foreign key: mod_id references mod_record.
+        
+        - **subtask**: One row per subtask. Subtasks are detailed procedural steps within a task.
+          Each subtask belongs to one task. Primary key: subtask_id. Foreign key: task_id references task_record.
+        
+        - **impact_record**: One row per impact assessment. Impact records document the assessment
+          and rationale for modifications against baseline requirements. Primary key: impact_id.
+          Foreign key: mod_id references mod_record.
+        
+        - **completion_gate**: One row per completion gate checkpoint. Gates are verification
+          checkpoints for tasks. Primary key: gate_id. Foreign key: task_id references task_record.
+        
+        - **baseline_record**: One row per baseline documentation section. Baseline records
+          represent regulatory or technical baseline requirements. Primary key: baseline_id.
+        
+        - **audit_event**: One row per audit event. Audit events track changes and actions
+          across the system. Primary key: audit_id.
+        
+        ## Join Guidance
+        
+        ### Standard Relationships
+        
+        - To analyze tasks for a modification: JOIN task_record to mod_record using task_record.mod_id = mod_record.mod_id
+        
+        - To analyze subtasks for a task: JOIN subtask to task_record using subtask.task_id = task_record.task_id
+        
+        - To analyze completion gates for a task: JOIN completion_gate to task_record using completion_gate.task_id = task_record.task_id
+        
+        - To analyze impact assessments for a modification: JOIN impact_record to mod_record using impact_record.mod_id = mod_record.mod_id
+        
+        - To analyze the complete modification-to-subtask hierarchy:
+          JOIN mod_record → task_record → subtask
+        
+        ### Implicit Relationships
+        
+        - impact_record.baseline_ref references baseline_record.section_ref (implicit reference via business identifier)
+        
+        - audit_event.record_ref may reference various record identifiers across datasets (polymorphic reference)
+        
+        ## Double-Counting Prevention
+        
+        - **Modification-level measures**: When analyzing modification counts or modification-level attributes,
+          query mod_record directly. Do not join to task_record or impact_record and then count modifications,
+          as this will duplicate modification counts.
+        
+        - **Task-level measures**: When analyzing task counts, use task_record as the primary dataset.
+          If you join task_record to subtask and then count tasks, you will get duplicated task counts
+          (one per subtask). Use COUNT(DISTINCT task_record.task_id) or aggregate at task level before joining.
+        
+        - **Subtask-level measures**: When counting subtasks or analyzing subtask-level detail,
+          use subtask as the primary dataset.
+        
+        - **Impact-level measures**: When counting impact records, use impact_record directly.
+          Do not join to mod_record and count impacts without using DISTINCT.
+        
+        - **Gate-level measures**: When counting completion gates, use completion_gate directly.
+        
+        ## Time Analysis
+        
+        - **Modification timeline**: Use mod_record.created_date and mod_record.updated_date
+          to analyze when modifications were created and last updated.
+        
+        - **Task timeline**: Use task_record.created_date and task_record.updated_date
+          to analyze task creation and update patterns.
+        
+        - **Audit timeline**: Use audit_event.event_ts to analyze when audit events occurred.
+        
+        - For time-series analysis of modification activity, use mod_record.created_date.
+        
+        - For time-series analysis of task activity, use task_record.created_date.
+        
+        - For audit trail analysis, use audit_event.event_ts.
+        
+        ## Status and Classification Dimensions
+        
+        - **Modification approval status**: mod_record.approval_status indicates whether
+          a modification is Approved, Pending, Rejected, etc.
+        
+        - **Modification classification**: mod_record.mod_class indicates the classification
+          category (e.g., Class I, Class II).
+        
+        - **Safety classification**: mod_record.safety_classification indicates safety criticality.
+        
+        - **Task status**: task_record.status indicates task progress (e.g., In Progress, Complete, Pending).
+        
+        - **Change type**: impact_record.change_type indicates the type of change (e.g., Major, Minor).
+        
+        - **Sensitivity**: baseline_record.sensitivity indicates the sensitivity level of baseline documentation.
+        
+        ## Metric Guidance
+        
+        - **Total Modifications**: Count distinct mod_id from mod_record.
+        
+        - **Active Modifications**: Count modifications where mod_record.is_active = 1.
+        
+        - **Approved Modifications**: Count modifications where mod_record.approval_status = 'Approved'.
+        
+        - **Total Tasks**: Count distinct task_id from task_record.
+        
+        - **Tasks per Modification**: Calculate as COUNT(task_record.task_id) grouped by mod_record.mod_id.
+        
+        - **Total Subtasks**: Count distinct subtask_id from subtask.
+        
+        - **Subtasks per Task**: Calculate as COUNT(subtask.subtask_id) grouped by task_record.task_id.
+        
+        - **Total Impact Records**: Count distinct impact_id from impact_record.
+        
+        - **Selected Impacts**: Count impact records where impact_record.is_selected = 1.
+        
+        - **Total Completion Gates**: Count distinct gate_id from completion_gate.
+        
+        - **Checked Gates**: Count gates where completion_gate.is_checked = 1.
+        
+        - **Gate Completion Rate**: Calculate as (COUNT of checked gates / COUNT of total gates) * 100.
+        
+        - **Total Audit Events**: Count distinct audit_id from audit_event.
+        
+        ## PII Handling
+        
+        - impact_record.owner_name is marked as PII. When querying this field, ensure appropriate
+          data privacy and access controls are applied. Consider using anonymization or aggregation
+          where individual-level analysis is not required.
+        
+        ## Query Restrictions
+        
+        - The audit_event.record_ref field is a polymorphic reference that may point to different
+          record types. When joining audit events to specific records, additional context about
+          the record type may be required.
+        
+        - The impact_record.baseline_ref references baseline_record.section_ref via business
+          identifier rather than a formal foreign key. Joins should use string matching on these fields.
+        
+        - Date fields use DATETIME type. Ensure date functions and comparisons are compatible
+          with SQL Server DATETIME handling.
+
+    datasets:
+      - name: mod_record
+        business_name: Modification Record
+        description: >-
+          Contains modification records representing aircraft modifications with approval status,
+          classifications, regulatory information, and lifecycle tracking. Each row represents
+          one modification record. Grain: one row per modification. Primary key: mod_id.
+        source: staging.mod_record
+        primary_key:
+          - mod_id
+        fields:
+          - name: mod_id
+            business_name: Mod Identifier
+            description: Unique identifier for a modification record.
+            sql_type: BIGINT
+            constraints:
+              - NOT NULL
+              - PRIMARY KEY
+          
+          - name: mod_ref
+            business_name: Mod Reference
+            description: Business reference code for the modification.
+            sql_type: VARCHAR(50)
+            constraints: []
+          
+          - name: title
+            business_name: Title
+            description: Title of the modification record.
+            sql_type: VARCHAR(200)
+            constraints: []
+          
+          - name: mod_class
+            business_name: Mod Class
+            description: >-
+              Indicates the classification category of the modification (e.g., Class I, Class II).
+            sql_type: VARCHAR(50)
+            constraints: []
+            dimension:
+              is_time: false
+          
+          - name: applicability
+            business_name: Applicability
+            description: Contains information describing where the modification applies.
+            sql_type: TEXT
+            constraints: []
+          
+          - name: approved_data_ref
+            business_name: Approved Data Reference
+            description: References the approved data documentation for the modification.
+            sql_type: VARCHAR(200)
+            constraints: []
+          
+          - name: approval_status
+            business_name: Approval Status
+            description: >-
+              Indicates the current approval status of the modification (e.g., Approved, Pending, Rejected).
+            sql_type: VARCHAR(100)
+            constraints: []
+            dimension:
+              is_time: false
+          
+          - name: drawing_ref
+            business_name: Drawing Reference
+            description: References the engineering drawing documentation for the modification.
+            sql_type: VARCHAR(200)
+            constraints: []
+          
+          - name: ica_ref
+            business_name: ICA Reference
+            description: References the Instructions for Continued Airworthiness documentation.
+            sql_type: VARCHAR(200)
+            constraints: []
+          
+          - name: change_desc
+            business_name: Change Description
+            description: Contains detailed description of the modification changes.
+            sql_type: TEXT
+            constraints: []
+          
+          - name: safety_classification
+            business_name: Safety Classification
+            description: >-
+              Indicates the safety classification level of the modification (e.g., Safety Critical).
+            sql_type: VARCHAR(150)
+            constraints: []
+            dimension:
+              is_time: false
+          
+          - name: cert_basis
+            business_name: Certification Basis
+            description: >-
+              Contains the certification basis and regulatory requirements for the modification.
+            sql_type: TEXT
+            constraints: []
+          
+          - name: release_authorities
+            business_name: Release Authorities
+            description: Indicates the regulatory authorities approving the modification release.
+            sql_type: VARCHAR(300)
+            constraints: []
+          
+          - name: target_revision
+            business_name: Target Revision
+            description: Indicates the target revision level for the modification implementation.
+            sql_type: VARCHAR(100)
+            constraints: []
+          
+          - name: is_active
+            business_name: Is Active
+            description: Indicates whether the modification record is currently active.
+            sql_type: BIT
+            constraints: []
+          
+          - name: created_date
+            business_name: Created Date
+            description: Date and timestamp recording when the modification record was created.
+            sql_type: DATETIME
+            constraints: []
+            dimension:
+              is_time: true
+          
+          - name: updated_date
+            business_name: Updated Date
+            description: Date and timestamp recording when the modification record was last updated.
+            sql_type: DATETIME
+            constraints: []
+            dimension:
+              is_time: true
+      
+      - name: task_record
+        business_name: Task Record
+        description: >-
+          Contains task records representing work activities associated with modifications.
+          Each task belongs to one modification and contains task details, requirements, safety
+          information, and status. Grain: one row per task. Primary key: task_id.
+        source: staging.task_record
+        primary_key:
+          - task_id
+        fields:
+          - name: task_id
+            business_name: Task Identifier
+            description: Unique identifier for a task record.
+            sql_type: BIGINT
+            constraints:
+              - NOT NULL
+              - PRIMARY KEY
+          
+          - name: mod_id
+            business_name: Mod ID
+            description: References the related modification record.
+            sql_type: BIGINT
+            constraints:
+              - FOREIGN KEY
+          
+          - name: task_ref
+            business_name: Task Reference
+            description: Business reference code for the task.
+            sql_type: VARCHAR(50)
+            constraints: []
+          
+          - name: title
+            business_name: Title
+            description: Title of the task record.
+            sql_type: VARCHAR(300)
+            constraints: []
+          
+          - name: source_ref
+            business_name: Source Reference
+            description: References the source documentation for the task.
+            sql_type: VARCHAR(20)
+            constraints: []
+          
+          - name: effectivity
+            business_name: Effectivity
+            description: Contains information describing the effectivity range of the task.
+            sql_type: TEXT
+            constraints: []
+          
+          - name: preliminary_requirements
+            business_name: Preliminary Requirements
+            description: >-
+              Contains the preliminary requirements that must be met before performing the task.
+            sql_type: TEXT
+            constraints: []
+          
+          - name: safety_text
+            business_name: Safety Text
+            description: Contains safety warnings and precautions for the task.
+            sql_type: TEXT
+            constraints: []
+          
+          - name: status
+            business_name: Status
+            description: >-
+              Indicates the current status of the task record (e.g., In Progress, Complete, Pending).
+            sql_type: VARCHAR(30)
+            constraints: []
+            dimension:
+              is_time: false
+          
+          - name: created_date
+            business_name: Created Date
+            description: Date and timestamp recording when the task record was created.
+            sql_type: DATETIME
+            constraints: []
+            dimension:
+              is_time: true
+          
+          - name: updated_date
+            business_name: Updated Date
+            description: Date and timestamp recording when the task record was last updated.
+            sql_type: DATETIME
+            constraints: []
+            dimension:
+              is_time: true
+      
+      - name: subtask
+        business_name: Subtask
+        description: >-
+          Contains subtask records representing detailed procedural steps within a task.
+          Each subtask belongs to one task and is ordered by sequence number. Grain: one row
+          per subtask. Primary key: subtask_id.
+        source: staging.subtask
+        primary_key:
+          - subtask_id
+        fields:
+          - name: subtask_id
+            business_name: Subtask Identifier
+            description: Unique identifier for a subtask.
+            sql_type: BIGINT
+            constraints:
+              - NOT NULL
+              - PRIMARY KEY
+          
+          - name: task_id
+            business_name: Task ID
+            description: References the related task record.
+            sql_type: BIGINT
+            constraints:
+              - FOREIGN KEY
+          
+          - name: seq_no
+            business_name: Sequence Number
+            description: Indicates the sequential order of the subtask within the parent task.
+            sql_type: BIGINT
+            constraints: []
+          
+          - name: description
+            business_name: Description
+            description: Contains detailed description of the subtask procedure.
+            sql_type: TEXT
+            constraints: []
+      
+      - name: impact_record
+        business_name: Impact Record
+        description: >-
+          Contains impact assessment records documenting the assessment and rationale for
+          modifications against baseline requirements. Each impact record is associated with
+          a modification and may reference baseline documentation. Grain: one row per impact
+          assessment. Primary key: impact_id.
+        source: staging.impact_record
+        primary_key:
+          - impact_id
+        fields:
+          - name: impact_id
+            business_name: Impact Identifier
+            description: Unique identifier for an impact record.
+            sql_type: BIGINT
+            constraints:
+              - NOT NULL
+              - PRIMARY KEY
+          
+          - name: mod_id
+            business_name: Mod ID
+            description: References the related modification record.
+            sql_type: BIGINT
+            constraints:
+              - FOREIGN KEY
+          
+          - name: baseline_ref
+            business_name: Baseline Reference
+            description: References the related baseline record identifier.
+            sql_type: VARCHAR(20)
+            constraints: []
+          
+          - name: rationale
+            business_name: Rationale
+            description: Contains the reasoning or justification for the impact assessment.
+            sql_type: TEXT
+            constraints: []
+          
+          - name: change_type
+            business_name: Change Type
+            description: Indicates the category or type of change being assessed (e.g., Major, Minor).
+            sql_type: VARCHAR(30)
+            constraints: []
+            dimension:
+              is_time: false
+          
+          - name: owner_name
+            business_name: Owner Name
+            description: Full name of the person responsible for the impact record.
+            sql_type: VARCHAR(150)
+            constraints:
+              - PII
+          
+          - name: is_selected
+            business_name: Is Selected
+            description: Indicates whether the impact record has been selected for implementation.
+            sql_type: BIT
+            constraints: []
+      
+      - name: completion_gate
+        business_name: Completion Gate
+        description: >-
+          Contains completion gate records representing verification checkpoints for tasks.
+          Each gate is associated with a task and tracks whether the checkpoint has been verified.
+          Grain: one row per completion gate. Primary key: gate_id.
+        source: staging.completion_gate
+        primary_key:
+          - gate_id
+        fields:
+          - name: gate_id
+            business_name: Gate Identifier
+            description: Unique identifier for a completion gate.
+            sql_type: BIGINT
+            constraints:
+              - NOT NULL
+              - PRIMARY KEY
+          
+          - name: task_id
+            business_name: Task ID
+            description: References the related task record.
+            sql_type: BIGINT
+            constraints:
+              - FOREIGN KEY
+          
+          - name: gate_name
+            business_name: Gate Name
+            description: Name of the completion gate checkpoint.
+            sql_type: VARCHAR(200)
+            constraints: []
+          
+          - name: is_checked
+            business_name: Is Checked
+            description: Indicates whether the completion gate has been checked or verified.
+            sql_type: BIT
+            constraints: []
+      
+      - name: baseline_record
+        business_name: Baseline Record
+        description: >-
+          Contains baseline documentation records representing regulatory or technical baseline
+          requirements. Each record represents a section of baseline documentation with topic,
+          title, and sensitivity classification. Grain: one row per baseline section.
+          Primary key: baseline_id.
+        source: staging.baseline_record
+        primary_key:
+          - baseline_id
+        fields:
+          - name: baseline_id
+            business_name: Baseline Identifier
+            description: Unique identifier for a baseline record.
+            sql_type: BIGINT
+            constraints:
+              - NOT NULL
+              - PRIMARY KEY
+          
+          - name: section_ref
+            business_name: Section Reference
+            description: References the section identifier within the baseline documentation.
+            sql_type: VARCHAR(20)
+            constraints: []
+          
+          - name: title
+            business_name: Title
+            description: Title of the baseline record section.
+            sql_type: VARCHAR(200)
+            constraints: []
+          
+          - name: topic
+            business_name: Topic
+            description: Indicates the subject matter or topic category of the baseline record.
+            sql_type: VARCHAR(300)
+            constraints: []
+            dimension:
+              is_time: false
+          
+          - name: sensitivity
+            business_name: Sensitivity
+            description: >-
+              Indicates the sensitivity classification level of the baseline record
+              (e.g., Confidential, Public).
+            sql_type: VARCHAR(50)
+            constraints: []
+            dimension:
+              is_time: false
+      
+      - name: audit_event
+        business_name: Audit Event
+        description: >-
+          Contains audit event records tracking changes and actions across the system.
+          Each audit event records an action, timestamp, affected record reference, and details.
+          Grain: one row per audit event. Primary key: audit_id.
+        source: staging.audit_event
+        primary_key:
+          - audit_id
+        fields:
+          - name: audit_id
+            business_name: Audit Identifier
+            description: Unique identifier for an audit event.
+            sql_type: BIGINT
+            constraints:
+              - NOT NULL
+              - PRIMARY KEY
+          
+          - name: event_ts
+            business_name: Event Timestamp
+            description: Date and timestamp recording when the audit event occurred.
+            sql_type: DATETIME
+            constraints: []
+            dimension:
+              is_time: true
+          
+          - name: action
+            business_name: Action
+            description: Indicates the type of action performed in the audit event (e.g., UPDATE, INSERT, DELETE).
+            sql_type: VARCHAR(150)
+            constraints: []
+            dimension:
+              is_time: false
+          
+          - name: record_ref
+            business_name: Record Reference
+            description: References the related record identifier affected by the audit event.
+            sql_type: VARCHAR(150)
+            constraints: []
+          
+          - name: details
+            business_name: Details
+            description: Contains detailed information about the audit event.
+            sql_type: TEXT
+            constraints: []
+
+    relationships:
+      - name: task_to_modification
+        left_dataset: task_record
+        right_dataset: mod_record
+        relationship_type: many_to_one
+        join:
+          left:
+            - mod_id
+          right:
+            - mod_id
+        join_type: many_to_one
+        resolution: >-
+          Each task belongs to exactly one modification. Multiple tasks can be associated
+          with a single modification. Join task_record to mod_record using task_record.mod_id = mod_record.mod_id
+          to analyze tasks within the context of their parent modification.
+      
+      - name: subtask_to_task
+        left_dataset: subtask
+        right_dataset: task_record
+        relationship_type: many_to_one
+        join:
+          left:
+            - task_id
+          right:
+            - task_id
+        join_type: many_to_one
+        resolution: >-
+          Each subtask belongs to exactly one task. Multiple subtasks can be associated
+          with a single task. Join subtask to task_record using subtask.task_id = task_record.task_id
+          to analyze subtasks within the context of their parent task. Subtasks are ordered
+          by seq_no within each task.
+      
+      - name: completion_gate_to_task
+        left_dataset: completion_gate
+        right_dataset: task_record
+        relationship_type: many_to_one
+        join:
+          left:
+            - task_id
+          right:
+            - task_id
+        join_type: many_to_one
+        resolution: >-
+          Each completion gate belongs to exactly one task. Multiple completion gates can
+          be associated with a single task. Join completion_gate to task_record using
+          completion_gate.task_id = task_record.task_id to analyze gate checkpoints for tasks.
+      
+      - name: impact_to_modification
+        left_dataset: impact_record
+        right_dataset: mod_record
+        relationship_type: many_to_one
+        join:
+          left:
+            - mod_id
+          right:
+            - mod_id
+        join_type: many_to_one
+        resolution: >-
+          Each impact record is associated with exactly one modification. Multiple impact
+          assessments can be associated with a single modification. Join impact_record to
+          mod_record using impact_record.mod_id = mod_record.mod_id to analyze impact
+          assessments for modifications.
+      
+      - name: impact_to_baseline
+        left_dataset: impact_record
+        right_dataset: baseline_record
+        relationship_type: many_to_one
+        join:
+          left:
+            - baseline_ref
+          right:
+            - section_ref
+        join_type: many_to_one
+        resolution: >-
+          Each impact record may reference a baseline record via business identifier.
+          This is an implicit relationship using string matching. Join impact_record to
+          baseline_record using impact_record.baseline_ref = baseline_record.section_ref
+          to analyze which baseline sections are affected by impact assessments.
+
+    metrics:
+      - name: total_modifications
+        business_name: Total Modifications
+        description: >-
+          Total count of modification records in the system. This metric counts all modifications
+          regardless of status or active flag.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(mod_record.mod_id) AS total_modifications
+                FROM staging.mod_record AS mod_record
+              columns_used:
+                - mod_record.mod_id
+      
+      - name: active_modifications
+        business_name: Active Modifications
+        description: >-
+          Count of modification records that are currently active (is_active = 1).
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(mod_record.mod_id) AS active_modifications
+                FROM staging.mod_record AS mod_record
+                WHERE mod_record.is_active = 1
+              columns_used:
+                - mod_record.mod_id
+                - mod_record.is_active
+      
+      - name: approved_modifications
+        business_name: Approved Modifications
+        description: >-
+          Count of modification records with approval status 'Approved'.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(mod_record.mod_id) AS approved_modifications
+                FROM staging.mod_record AS mod_record
+                WHERE mod_record.approval_status = 'Approved'
+              columns_used:
+                - mod_record.mod_id
+                - mod_record.approval_status
+      
+      - name: total_tasks
+        business_name: Total Tasks
+        description: >-
+          Total count of task records in the system.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(task_record.task_id) AS total_tasks
+                FROM staging.task_record AS task_record
+              columns_used:
+                - task_record.task_id
+      
+      - name: tasks_per_modification
+        business_name: Tasks per Modification
+        description: >-
+          Average number of tasks per modification. Calculated as total task count divided
+          by total modification count.
+        return_type: decimal
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    CASE
+                        WHEN COUNT(DISTINCT mod_record.mod_id) = 0 THEN 0
+                        ELSE CAST(COUNT(task_record.task_id) AS DECIMAL(10,2)) / COUNT(DISTINCT mod_record.mod_id)
+                    END AS tasks_per_modification
+                FROM staging.mod_record AS mod_record
+                LEFT JOIN staging.task_record AS task_record
+                    ON task_record.mod_id = mod_record.mod_id
+              columns_used:
+                - mod_record.mod_id
+                - task_record.task_id
+                - task_record.mod_id
+      
+      - name: total_subtasks
+        business_name: Total Subtasks
+        description: >-
+          Total count of subtask records in the system.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(subtask.subtask_id) AS total_subtasks
+                FROM staging.subtask AS subtask
+              columns_used:
+                - subtask.subtask_id
+      
+      - name: subtasks_per_task
+        business_name: Subtasks per Task
+        description: >-
+          Average number of subtasks per task. Calculated as total subtask count divided
+          by total task count.
+        return_type: decimal
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    CASE
+                        WHEN COUNT(DISTINCT task_record.task_id) = 0 THEN 0
+                        ELSE CAST(COUNT(subtask.subtask_id) AS DECIMAL(10,2)) / COUNT(DISTINCT task_record.task_id)
+                    END AS subtasks_per_task
+                FROM staging.task_record AS task_record
+                LEFT JOIN staging.subtask AS subtask
+                    ON subtask.task_id = task_record.task_id
+              columns_used:
+                - task_record.task_id
+                - subtask.subtask_id
+                - subtask.task_id
+      
+      - name: total_impact_records
+        business_name: Total Impact Records
+        description: >-
+          Total count of impact assessment records in the system.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(impact_record.impact_id) AS total_impact_records
+                FROM staging.impact_record AS impact_record
+              columns_used:
+                - impact_record.impact_id
+      
+      - name: selected_impacts
+        business_name: Selected Impacts
+        description: >-
+          Count of impact records that have been selected for implementation (is_selected = 1).
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(impact_record.impact_id) AS selected_impacts
+                FROM staging.impact_record AS impact_record
+                WHERE impact_record.is_selected = 1
+              columns_used:
+                - impact_record.impact_id
+                - impact_record.is_selected
+      
+      - name: impact_selection_rate
+        business_name: Impact Selection Rate
+        description: >-
+          Percentage of impact records that have been selected for implementation.
+          Calculated as (selected impacts / total impacts) * 100.
+        return_type: percentage
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    CASE
+                        WHEN COUNT(impact_record.impact_id) = 0 THEN 0
+                        ELSE (CAST(SUM(CASE WHEN impact_record.is_selected = 1 THEN 1 ELSE 0 END) AS DECIMAL(10,2)) 
+                              / COUNT(impact_record.impact_id)) * 100
+                    END AS impact_selection_rate_pct
+                FROM staging.impact_record AS impact_record
+              columns_used:
+                - impact_record.impact_id
+                - impact_record.is_selected
+      
+      - name: total_completion_gates
+        business_name: Total Completion Gates
+        description: >-
+          Total count of completion gate records in the system.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(completion_gate.gate_id) AS total_completion_gates
+                FROM staging.completion_gate AS completion_gate
+              columns_used:
+                - completion_gate.gate_id
+      
+      - name: checked_gates
+        business_name: Checked Gates
+        description: >-
+          Count of completion gates that have been checked or verified (is_checked = 1).
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(completion_gate.gate_id) AS checked_gates
+                FROM staging.completion_gate AS completion_gate
+                WHERE completion_gate.is_checked = 1
+              columns_used:
+                - completion_gate.gate_id
+                - completion_gate.is_checked
+      
+      - name: gate_completion_rate
+        business_name: Gate Completion Rate
+        description: >-
+          Percentage of completion gates that have been checked. Calculated as
+          (checked gates / total gates) * 100.
+        return_type: percentage
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    CASE
+                        WHEN COUNT(completion_gate.gate_id) = 0 THEN 0
+                        ELSE (CAST(SUM(CASE WHEN completion_gate.is_checked = 1 THEN 1 ELSE 0 END) AS DECIMAL(10,2)) 
+                              / COUNT(completion_gate.gate_id)) * 100
+                    END AS gate_completion_rate_pct
+                FROM staging.completion_gate AS completion_gate
+              columns_used:
+                - completion_gate.gate_id
+                - completion_gate.is_checked
+      
+      - name: total_baseline_records
+        business_name: Total Baseline Records
+        description: >-
+          Total count of baseline documentation records in the system.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(baseline_record.baseline_id) AS total_baseline_records
+                FROM staging.baseline_record AS baseline_record
+              columns_used:
+                - baseline_record.baseline_id
+      
+      - name: total_audit_events
+        business_name: Total Audit Events
+        description: >-
+          Total count of audit event records in the system.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(audit_event.audit_id) AS total_audit_events
+                FROM staging.audit_event AS audit_event
+              columns_used:
+                - audit_event.audit_id
+      
+      - name: modifications_by_approval_status
+        business_name: Modifications by Approval Status
+        description: >-
+          Count of modifications grouped by approval status. Returns one row per approval status.
+        return_type: integer
+        result_grain: one row per approval status
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    mod_record.approval_status,
+                    COUNT(mod_record.mod_id) AS modification_count
+                FROM staging.mod_record AS mod_record
+                GROUP BY mod_record.approval_status
+              columns_used:
+                - mod_record.mod_id
+                - mod_record.approval_status
+      
+      - name: modifications_by_class
+        business_name: Modifications by Class
+        description: >-
+          Count of modifications grouped by modification class. Returns one row per mod class.
+        return_type: integer
+        result_grain: one row per mod class
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    mod_record.mod_class,
+                    COUNT(mod_record.mod_id) AS modification_count
+                FROM staging.mod_record AS mod_record
+                GROUP BY mod_record.mod_class
+              columns_used:
+                - mod_record.mod_id
+                - mod_record.mod_class
+      
+      - name: modifications_by_safety_classification
+        business_name: Modifications by Safety Classification
+        description: >-
+          Count of modifications grouped by safety classification. Returns one row per
+          safety classification.
+        return_type: integer
+        result_grain: one row per safety classification
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    mod_record.safety_classification,
+                    COUNT(mod_record.mod_id) AS modification_count
+                FROM staging.mod_record AS mod_record
+                GROUP BY mod_record.safety_classification
+              columns_used:
+                - mod_record.mod_id
+                - mod_record.safety_classification
+      
+      - name: tasks_by_status
+        business_name: Tasks by Status
+        description: >-
+          Count of tasks grouped by task status. Returns one row per task status.
+        return_type: integer
+        result_grain: one row per task status
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    task_record.status,
+                    COUNT(task_record.task_id) AS task_count
+                FROM staging.task_record AS task_record
+                GROUP BY task_record.status
+              columns_used:
+                - task_record.task_id
+                - task_record.status
+      
+      - name: impacts_by_change_type
+        business_name: Impacts by Change Type
+        description: >-
+          Count of impact records grouped by change type. Returns one row per change type.
+        return_type: integer
+        result_grain: one row per change type
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    impact_record.change_type,
+                    COUNT(impact_record.impact_id) AS impact_count
+                FROM staging.impact_record AS impact_record
+                GROUP BY impact_record.change_type
+              columns_used:
+                - impact_record.impact_id
+                - impact_record.change_type
+      
+      - name: audit_events_by_action
+        business_name: Audit Events by Action
+        description: >-
+          Count of audit events grouped by action type. Returns one row per action type.
+        return_type: integer
+        result_grain: one row per action type
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    audit_event.action,
+                    COUNT(audit_event.audit_id) AS event_count
+                FROM staging.audit_event AS audit_event
+                GROUP BY audit_event.action
+              columns_used:
+                - audit_event.audit_id
+                - audit_event.action
+      
+      - name: modifications_created_by_month
+        business_name: Modifications Created by Month
+        description: >-
+          Count of modifications created, grouped by month. Returns one row per month.
+          Uses mod_record.created_date for time grouping.
+        return_type: integer
+        result_grain: one row per month
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    YEAR(mod_record.created_date) AS year,
+                    MONTH(mod_record.created_date) AS month,
+                    COUNT(mod_record.mod_id) AS modification_count
+                FROM staging.mod_record AS mod_record
+                GROUP BY YEAR(mod_record.created_date), MONTH(mod_record.created_date)
+                ORDER BY year, month
+              columns_used:
+                - mod_record.mod_id
+                - mod_record.created_date
+      
+      - name: tasks_created_by_month
+        business_name: Tasks Created by Month
+        description: >-
+          Count of tasks created, grouped by month. Returns one row per month.
+          Uses task_record.created_date for time grouping.
+        return_type: integer
+        result_grain: one row per month
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    YEAR(task_record.created_date) AS year,
+                    MONTH(task_record.created_date) AS month,
+                    COUNT(task_record.task_id) AS task_count
+                FROM staging.task_record AS task_record
+                GROUP BY YEAR(task_record.created_date), MONTH(task_record.created_date)
+                ORDER BY year, month
+              columns_used:
+                - task_record.task_id
+                - task_record.created_date
+      
+      - name: audit_events_by_month
+        business_name: Audit Events by Month
+        description: >-
+          Count of audit events, grouped by month. Returns one row per month.
+          Uses audit_event.event_ts for time grouping.
+        return_type: integer
+        result_grain: one row per month
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    YEAR(audit_event.event_ts) AS year,
+                    MONTH(audit_event.event_ts) AS month,
+                    COUNT(audit_event.audit_id) AS event_count
+                FROM staging.audit_event AS audit_event
+                GROUP BY YEAR(audit_event.event_ts), MONTH(audit_event.event_ts)
+                ORDER BY year, month
+              columns_used:
+                - audit_event.audit_id
+                - audit_event.event_ts
