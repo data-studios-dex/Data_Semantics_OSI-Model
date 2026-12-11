@@ -1,0 +1,187 @@
+{
+  "overall_validation_score": 91.67,
+  "accuracy_score": 95.00,
+  "efficiency_score": 85.00,
+  "completeness_score": 95.00,
+  "overall_status": "PASS WITH WARNINGS",
+  "scoring_methodology": {
+    "pass_threshold": ">=90% overall score with no High-severity issues",
+    "pass_with_warnings_threshold": ">=80% overall score with no High-severity issues",
+    "fail_threshold": "<80% overall score or any High-severity issue present",
+    "overall_calculation": "Simple average of three category scores"
+  },
+  "completeness_assessment": [
+    {
+      "severity": "Low",
+      "area": "Constraint Documentation",
+      "issue": "PRIMARY KEY constraint not explicitly documented in glossary for audit_event.audit_id",
+      "recommendation": "Add explicit PRIMARY KEY constraint documentation in glossary to match semantic model declaration"
+    },
+    {
+      "severity": "Low",
+      "area": "Constraint Documentation",
+      "issue": "PRIMARY KEY constraint not explicitly documented in glossary for baseline_record.baseline_id",
+      "recommendation": "Add explicit PRIMARY KEY constraint documentation in glossary to match semantic model declaration"
+    },
+    {
+      "severity": "Low",
+      "area": "Constraint Documentation",
+      "issue": "PRIMARY KEY constraint not explicitly documented in glossary for completion_gate.gate_id",
+      "recommendation": "Add explicit PRIMARY KEY constraint documentation in glossary to match semantic model declaration"
+    },
+    {
+      "severity": "Low",
+      "area": "Constraint Documentation",
+      "issue": "PRIMARY KEY constraint not explicitly documented in glossary for impact_record.impact_id",
+      "recommendation": "Add explicit PRIMARY KEY constraint documentation in glossary to match semantic model declaration"
+    },
+    {
+      "severity": "Low",
+      "area": "Constraint Documentation",
+      "issue": "PRIMARY KEY constraint not explicitly documented in glossary for mod_record.mod_id",
+      "recommendation": "Add explicit PRIMARY KEY constraint documentation in glossary to match semantic model declaration"
+    },
+    {
+      "severity": "Low",
+      "area": "Constraint Documentation",
+      "issue": "PRIMARY KEY constraint not explicitly documented in glossary for product.product_id",
+      "recommendation": "Add explicit PRIMARY KEY constraint documentation in glossary to match semantic model declaration"
+    },
+    {
+      "severity": "Low",
+      "area": "Constraint Documentation",
+      "issue": "PRIMARY KEY constraint not explicitly documented in glossary for subtask.subtask_id",
+      "recommendation": "Add explicit PRIMARY KEY constraint documentation in glossary to match semantic model declaration"
+    },
+    {
+      "severity": "Low",
+      "area": "Constraint Documentation",
+      "issue": "PRIMARY KEY constraint not explicitly documented in glossary for task_record.task_id",
+      "recommendation": "Add explicit PRIMARY KEY constraint documentation in glossary to match semantic model declaration"
+    },
+    {
+      "severity": "Low",
+      "area": "Constraint Documentation",
+      "issue": "FOREIGN KEY constraint not explicitly documented in glossary for completion_gate.task_id",
+      "recommendation": "Add explicit FOREIGN KEY constraint documentation in glossary to match semantic model relationship declaration"
+    },
+    {
+      "severity": "Low",
+      "area": "Constraint Documentation",
+      "issue": "FOREIGN KEY constraint not explicitly documented in glossary for impact_record.mod_id",
+      "recommendation": "Add explicit FOREIGN KEY constraint documentation in glossary to match semantic model relationship declaration"
+    },
+    {
+      "severity": "Low",
+      "area": "Constraint Documentation",
+      "issue": "FOREIGN KEY constraint not explicitly documented in glossary for subtask.task_id",
+      "recommendation": "Add explicit FOREIGN KEY constraint documentation in glossary to match semantic model relationship declaration"
+    },
+    {
+      "severity": "Low",
+      "area": "Constraint Documentation",
+      "issue": "FOREIGN KEY constraint not explicitly documented in glossary for task_record.mod_id",
+      "recommendation": "Add explicit FOREIGN KEY constraint documentation in glossary to match semantic model relationship declaration"
+    }
+  ],
+  "accuracy_assessment": [
+    {
+      "severity": "Medium",
+      "area": "Type Consistency",
+      "issue": "Type mismatch for product.product_id: glossary declares NVARCHAR(2147483647) but semantic model declares NVARCHAR(MAX)",
+      "recommendation": "Standardize type declaration to use consistent notation (prefer NVARCHAR(MAX) for clarity)"
+    },
+    {
+      "severity": "Medium",
+      "area": "Type Consistency",
+      "issue": "Type mismatch for product.name: glossary declares NVARCHAR(2147483647) but semantic model declares NVARCHAR(MAX)",
+      "recommendation": "Standardize type declaration to use consistent notation (prefer NVARCHAR(MAX) for clarity)"
+    },
+    {
+      "severity": "Medium",
+      "area": "Type Consistency",
+      "issue": "Type mismatch for product.category: glossary declares NVARCHAR(2147483647) but semantic model declares NVARCHAR(MAX)",
+      "recommendation": "Standardize type declaration to use consistent notation (prefer NVARCHAR(MAX) for clarity)"
+    },
+    {
+      "severity": "Medium",
+      "area": "Type Consistency",
+      "issue": "Type mismatch for product.origin: glossary declares NVARCHAR(2147483647) but semantic model declares NVARCHAR(MAX)",
+      "recommendation": "Standardize type declaration to use consistent notation (prefer NVARCHAR(MAX) for clarity)"
+    },
+    {
+      "severity": "Medium",
+      "area": "Type Consistency",
+      "issue": "Type mismatch for product.supplier_id: glossary declares NVARCHAR(2147483647) but semantic model declares NVARCHAR(MAX)",
+      "recommendation": "Standardize type declaration to use consistent notation (prefer NVARCHAR(MAX) for clarity)"
+    },
+    {
+      "severity": "Low",
+      "area": "Type Precision",
+      "issue": "Type precision mismatch for audit_event.event_ts: glossary declares DATETIME(23,3) but semantic model declares DATETIME without precision",
+      "recommendation": "Add explicit precision specification to semantic model DATETIME declarations for consistency"
+    },
+    {
+      "severity": "Low",
+      "area": "Type Precision",
+      "issue": "Type precision mismatch for mod_record.created_date: glossary declares DATETIME(23,3) but semantic model declares DATETIME without precision",
+      "recommendation": "Add explicit precision specification to semantic model DATETIME declarations for consistency"
+    },
+    {
+      "severity": "Low",
+      "area": "Type Precision",
+      "issue": "Type precision mismatch for mod_record.updated_date: glossary declares DATETIME(23,3) but semantic model declares DATETIME without precision",
+      "recommendation": "Add explicit precision specification to semantic model DATETIME declarations for consistency"
+    },
+    {
+      "severity": "Low",
+      "area": "Type Precision",
+      "issue": "Type precision mismatch for task_record.created_date: glossary declares DATETIME(23,3) but semantic model declares DATETIME without precision",
+      "recommendation": "Add explicit precision specification to semantic model DATETIME declarations for consistency"
+    },
+    {
+      "severity": "Low",
+      "area": "Type Precision",
+      "issue": "Type precision mismatch for task_record.updated_date: glossary declares DATETIME(23,3) but semantic model declares DATETIME without precision",
+      "recommendation": "Add explicit precision specification to semantic model DATETIME declarations for consistency"
+    }
+  ],
+  "efficiency_assessment": [
+    {
+      "severity": "Low",
+      "area": "Redundant Metadata",
+      "issue": "Repeated \"Identifier for\" pattern in descriptions across multiple primary key fields",
+      "recommendation": "Consider creating a standard description template or reference for primary key fields to reduce verbatim repetition"
+    },
+    {
+      "severity": "Low",
+      "area": "Redundant Metadata",
+      "issue": "Repeated \"Identifier of the related\" pattern in descriptions across multiple foreign key fields",
+      "recommendation": "Consider creating a standard description template or reference for foreign key fields to reduce verbatim repetition"
+    },
+    {
+      "severity": "Medium",
+      "area": "Structural Efficiency",
+      "issue": "Multiple similar count metrics (total_products, total_modifications, total_tasks, etc.) follow identical pattern",
+      "recommendation": "Consider creating a reusable metric template or parameterized function for simple count metrics to improve maintainability"
+    },
+    {
+      "severity": "Medium",
+      "area": "Structural Efficiency",
+      "issue": "Multiple similar percentage metrics (organic_product_percentage, completion_gate_check_rate, impact_selection_rate) use identical CASE/SUM pattern",
+      "recommendation": "Consider creating a reusable metric template for boolean percentage calculations to reduce code duplication"
+    },
+    {
+      "severity": "Low",
+      "area": "Structural Efficiency",
+      "issue": "Multiple \"by category/status/type\" metrics follow identical GROUP BY pattern",
+      "recommendation": "Consider documenting a standard pattern or creating a metric generation framework for dimensional aggregations"
+    },
+    {
+      "severity": "Low",
+      "area": "Optimization Opportunity",
+      "issue": "Several metrics use NULLIF(COUNT(...), 0) for division safety which could be standardized",
+      "recommendation": "Document or implement a standard safe division function to ensure consistent null handling across all metrics"
+    }
+  ]
+}
