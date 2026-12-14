@@ -1,0 +1,280 @@
+{
+  "overall_summary": {
+    "areas": [
+      {
+        "area": "Completeness",
+        "score": 84,
+        "status": "Minor Issues",
+        "findings": "Core entity coverage, relationships, mappings, and metrics are broadly present, but several governance and ontology-control elements are missing or weakly expressed."
+      },
+      {
+        "area": "Accuracy",
+        "score": 72,
+        "status": "Moderate Issues",
+        "findings": "YAML and OWL are largely aligned at the business level, but the OWL representation is not a faithful formal ontology implementation of the YAML semantic model and contains semantic oversimplifications."
+      },
+      {
+        "area": "Efficiency",
+        "score": 68,
+        "status": "Moderate Issues",
+        "findings": "The model is analytically usable, but redundant relationship patterns, weak datatype rigor, and lack of constraint formalization reduce reasoning and maintenance efficiency."
+      },
+      {
+        "area": "Overall",
+        "score": 75,
+        "status": "Moderate Issues",
+        "findings": "Strong analytical domain coverage, but only partial ontology formalization and governance maturity."
+      }
+    ]
+  },
+  "scope_and_evidence": {
+    "input_files": [
+      "workflow/executions/22dbd3f6-c285-4adc-9f0e-a984a36d8b09/ontology input/Food-delivery-Context (1) (1).yaml",
+      "workflow/executions/22dbd3f6-c285-4adc-9f0e-a984a36d8b09/ontology input/food-delivery-context_v12.owl"
+    ],
+    "semantic_model_version": "1.0",
+    "domain_detected": "Food delivery platform analytics",
+    "evidence_basis": "direct inspection of dataset definitions, field metadata, relationship declarations, metric SQL expressions, OWL classes, OWL properties, and source-to-logical mappings."
+  },
+  "completeness": [
+    {
+      "id": "C1",
+      "check": "Domain coverage",
+      "score": 92,
+      "status": "Pass",
+      "findings": "The model covers major business areas expected for a food delivery platform: customers, addresses, restaurants, menus, orders, promotions, deliveries, agents, payouts, payments, reviews, and support tickets.",
+      "recommendation": "Maintain this breadth and add any omitted operational domains only if business scope expands, such as refunds, inventory, driver shifts, or fraud events."
+    },
+    {
+      "id": "C2",
+      "check": "Entity definitions",
+      "score": 90,
+      "status": "Pass",
+      "findings": "Each dataset in YAML has a corresponding conceptual entity in OWL with business name and description. Entity intent is generally clear and consistent.",
+      "recommendation": "Keep the one-to-one correspondence between semantic datasets and ontology classes as a controlled pattern."
+    },
+    {
+      "id": "C3",
+      "check": "Attribute coverage",
+      "score": 88,
+      "status": "Pass",
+      "findings": "YAML field coverage is extensive and the OWL file includes broad attribute mappings for the listed entities. Time, categorical, identifier, and monetary attributes are represented.",
+      "recommendation": "Add explicit cardinality and datatype restrictions in OWL for required fields to strengthen completeness at the formal level."
+    },
+    {
+      "id": "C4",
+      "check": "Relationship coverage",
+      "score": 86,
+      "status": "Pass",
+      "findings": "Most major joins declared in YAML are represented in OWL as paired directional object properties, including orders-customers, orders-restaurants, orders-items, deliveries-agents, and support-ticket/customer links.",
+      "recommendation": "Add machine-checkable inverse-property declarations and domain/range axioms for all relationships, not just narrative descriptions."
+    },
+    {
+      "id": "C5",
+      "check": "Metric coverage",
+      "score": 89,
+      "status": "Pass",
+      "findings": "The YAML includes a substantial metric set spanning revenue, order volume, customer counts, restaurant counts, delivery performance, payouts, discounts, ratings, and support tickets.",
+      "recommendation": "Extend coverage with refund, net revenue, SLA, and promotion ROI metrics if those are required by analytics consumers."
+    },
+    {
+      "id": "C6",
+      "check": "Constraint and governance completeness",
+      "score": 58,
+      "status": "Moderate Issues",
+      "findings": "YAML includes primary keys, foreign keys, and some PII tags, but the OWL model does not fully formalize these as ontology constraints. There is no visible SHACL layer, no competency questions, and no explicit ontology governance metadata such as owners, approval state, or change policy.",
+      "recommendation": "Add a validation layer for constraints, formalize required cardinalities in OWL or SHACL, and include governance metadata for stewardship, approval, lifecycle state, and version history."
+    },
+    {
+      "id": "C7",
+      "check": "Vocabulary and metadata completeness",
+      "score": 65,
+      "status": "Moderate Issues",
+      "findings": "Labels, descriptions, and source mappings are present, but several ontology-level metadata elements are missing or weak: namespace strategy, reuse of standard vocabularies, provenance terms, and explicit annotation policy are not evident from the reviewed content.",
+      "recommendation": "Add ontology header metadata, namespaces, provenance annotations, and controlled annotation conventions for labels, definitions, and business rules."
+    },
+    {
+      "id": "C8",
+      "check": "Privacy and compliance coverage",
+      "score": 70,
+      "status": "Moderate Issues",
+      "findings": "PII is tagged in YAML for many personal/contact fields, which is positive. However, tagging appears inconsistent for some fields and is modeled as informal constraints rather than enforceable policy semantics. Some financial fields such as tax, tip, total_amount, base_pay, and amount are marked PII, which may indicate overclassification rather than a clear policy basis.",
+      "recommendation": "Define a formal data-classification vocabulary, apply it consistently, distinguish personal data from confidential financial measures, and link classifications to handling rules."
+    }
+  ],
+  "accuracy": [
+    {
+      "id": "A1",
+      "check": "YAML-to-OWL entity alignment",
+      "score": 82,
+      "status": "Pass",
+      "findings": "The OWL classes align closely to the YAML datasets by meaning and naming pattern, typically converting snake_case dataset names into singular camel-style class names.",
+      "recommendation": "Preserve naming transformation rules in documentation so future model generations remain deterministic and auditable."
+    },
+    {
+      "id": "A2",
+      "check": "YAML-to-OWL attribute alignment",
+      "score": 74,
+      "status": "Moderate Issues",
+      "findings": "The OWL output appears to represent attributes from YAML, but the reviewed OWL content is closer to a generated semantic catalog than a rigorously axiomatized ontology. Attribute presence is good, yet formal semantics such as exact datatypes, mandatory cardinalities, and normalized identifiers are limited.",
+      "recommendation": "Strengthen datatype properties with explicit XSD ranges and cardinality restrictions for identifiers, timestamps, booleans, and required foreign keys."
+    },
+    {
+      "id": "A3",
+      "check": "Relationship semantic fidelity",
+      "score": 70,
+      "status": "Moderate Issues",
+      "findings": "Relationship narratives in OWL generally reflect YAML joins correctly, including one-to-many and many-to-one directionality. However, some relationship names are reused generically, such as multiple uses of `belongsTo` and `hasReview`, which reduces semantic precision.",
+      "recommendation": "Use more specific property names or scoped IRIs, and assert inverse relationships formally to reduce ambiguity."
+    },
+    {
+      "id": "A4",
+      "check": "Cardinality and optionality accuracy",
+      "score": 63,
+      "status": "Moderate Issues",
+      "findings": "YAML indicates optional patterns through join types such as left joins and phrases like \"at most one\". In the OWL representation, these business optionalities are described textually but not robustly enforced through ontology axioms.",
+      "recommendation": "Encode one-to-one and optional one-to-one patterns with OWL restrictions or SHACL shapes to match the source semantics more accurately."
+    },
+    {
+      "id": "A5",
+      "check": "Datatype accuracy",
+      "score": 68,
+      "status": "Moderate Issues",
+      "findings": "YAML sql_type values distinguish BIGINT, STRING, DOUBLE, DATE, BOOLEAN, and TIMESTAMP. In OWL, the reviewed output uses simplified logical types such as integer, string, decimal, date, datetime, and boolean, which is acceptable conceptually but lacks formal XSD rigor and may lose platform fidelity.",
+      "recommendation": "Bind properties to explicit XSD datatypes and document any abstraction from physical SQL types to logical semantic types."
+    },
+    {
+      "id": "A6",
+      "check": "Metric logic accuracy",
+      "score": 78,
+      "status": "Pass",
+      "findings": "Metric SQL expressions are generally sound and include good safeguards such as distinct counts and protections against divide-by-zero. Double-counting prevention guidance in YAML is strong and analytically aware.",
+      "recommendation": "Add explicit metric lineage linking each metric to governed business concepts and test representative SQL outputs against sample data."
+    },
+    {
+      "id": "A7",
+      "check": "Classification accuracy",
+      "score": 61,
+      "status": "Moderate Issues",
+      "findings": "The PII labeling in YAML is uneven. Some clearly sensitive fields are flagged appropriately, while several monetary measures are also tagged PII without clear justification. This weakens policy accuracy and downstream trust in classification labels.",
+      "recommendation": "Reassess classification rules and align them to a documented policy separating PII, sensitive personal data, commercial confidentiality, and operational metrics."
+    },
+    {
+      "id": "A8",
+      "check": "Ontology modeling accuracy",
+      "score": 59,
+      "status": "Moderate Issues",
+      "findings": "The OWL file appears to be a transformed representation of a semantic model rather than a fully engineered ontology. It includes classes, properties, and mappings, but limited evidence of ontology best practices such as disjointness, reusable upper-level concepts, normalized property hierarchies, or identity semantics.",
+      "recommendation": "Refactor the OWL into a more formal ontology design with explicit identity, class disjointness, reusable abstract concepts, and stronger logical axioms."
+    }
+  ],
+  "efficiency": [
+    {
+      "id": "E1",
+      "check": "Structural simplicity",
+      "score": 73,
+      "status": "Moderate Issues",
+      "findings": "The ontology is understandable and organized around clear business entities, but the generated paired relationship style creates repetition and increases maintenance load.",
+      "recommendation": "Consolidate repetitive relationship patterns using inverse properties and a cleaner naming strategy."
+    },
+    {
+      "id": "E2",
+      "check": "Reuse and standardization",
+      "score": 60,
+      "status": "Moderate Issues",
+      "findings": "There is little visible evidence of reuse of standard vocabularies for provenance, schema metadata, data protection, or organizational semantics. This limits interoperability and increases custom maintenance.",
+      "recommendation": "Reuse standard vocabularies where appropriate, such as RDF, RDFS, OWL, SKOS, PROV-O, DC Terms, and a controlled classification vocabulary."
+    },
+    {
+      "id": "E3",
+      "check": "Reasoning efficiency",
+      "score": 64,
+      "status": "Moderate Issues",
+      "findings": "The model is unlikely to reason badly at small scale, but weak formalization means automated reasoning yields limited value beyond basic class/property browsing.",
+      "recommendation": "Add meaningful axioms selectively so reasoning supports validation and inference without unnecessary complexity."
+    },
+    {
+      "id": "E4",
+      "check": "Query and analytics efficiency",
+      "score": 81,
+      "status": "Pass",
+      "findings": "The YAML model is optimized for analytics use with clear grain guidance, join guidance, aggregation notes, and double-counting prevention. This is a strong efficiency feature for consumers.",
+      "recommendation": "Preserve the analytical guidance and consider exposing it as machine-readable annotations for semantic query tooling."
+    },
+    {
+      "id": "E5",
+      "check": "Redundancy control",
+      "score": 62,
+      "status": "Moderate Issues",
+      "findings": "Similar semantics are repeated across entities and relationships. Generic predicates like `belongsTo` and repeated `hasReview` patterns can cause ambiguity and duplicate governance effort.",
+      "recommendation": "Introduce property design rules, reuse inverse pairs consistently, and reduce redundant predicate labels."
+    },
+    {
+      "id": "E6",
+      "check": "Validation readiness",
+      "score": 67,
+      "status": "Moderate Issues",
+      "findings": "The model contains enough structure to support validation, but absence of a formal validation layer means many business rules remain descriptive rather than executable.",
+      "recommendation": "Add SHACL or equivalent validation artifacts for keys, required fields, enumerations, and cardinalities."
+    },
+    {
+      "id": "E7",
+      "check": "Maintainability and traceability",
+      "score": 69,
+      "status": "Moderate Issues",
+      "findings": "Source-to-logical mappings are present and helpful for traceability. However, missing governance metadata, limited formal provenance, and unclear namespace/version strategy reduce long-term maintainability.",
+      "recommendation": "Add ontology version IRI, changelog references, steward metadata, and traceable rule identifiers across YAML, OWL, and future validation assets."
+    }
+  ],
+  "key_findings": [
+    "The semantic model is strong in business-domain breadth and analytical usability.",
+    "YAML documentation quality is high, especially around grain, joins, aggregation, and double-counting prevention.",
+    "The OWL artifact reflects the YAML model broadly, but functions more like a generated semantic catalog than a deeply axiomatized ontology.",
+    "Formal constraints are underrepresented. Primary keys, foreign keys, optionality, and business rules are mostly descriptive rather than enforceable.",
+    "Relationship naming is sometimes overly generic, which reduces semantic precision and can create ambiguity for ontology consumers.",
+    "Data-classification tagging exists, but classification semantics and policy alignment need tightening.",
+    "Traceability from logical concepts to source structures is a positive feature and should be extended with stronger governance metadata."
+  ],
+  "priority_recommendations": [
+    {
+      "priority": "High",
+      "recommendation": "Add SHACL shapes or equivalent executable validation rules for keys, cardinalities, required properties, enumerations, and policy checks.",
+      "rationale": "This closes the largest gap between descriptive semantics and enforceable data quality controls."
+    },
+    {
+      "priority": "High",
+      "recommendation": "Refactor the OWL model to include explicit datatype ranges, inverse properties, and key cardinality restrictions.",
+      "rationale": "This improves formal accuracy, reasoning value, and auditability."
+    },
+    {
+      "priority": "High",
+      "recommendation": "Define and apply a formal data-classification vocabulary with consistent usage rules.",
+      "rationale": "This improves compliance, reduces ambiguity, and supports downstream governance automation."
+    },
+    {
+      "priority": "Medium",
+      "recommendation": "Replace generic relationship names with more specific predicates or scoped namespaces.",
+      "rationale": "This improves clarity and semantic precision."
+    },
+    {
+      "priority": "Medium",
+      "recommendation": "Add ontology-level governance metadata: owner, approver, lifecycle status, version IRI, and provenance annotations.",
+      "rationale": "This improves traceability and controlled change management."
+    },
+    {
+      "priority": "Medium",
+      "recommendation": "Reuse standard vocabularies where suitable for annotations, provenance, and controlled terms.",
+      "rationale": "This improves interoperability and reduces custom semantics overhead."
+    },
+    {
+      "priority": "Low",
+      "recommendation": "Expand metric governance with lineage, test cases, and semantic links to business KPIs.",
+      "rationale": "This improves trust and maintainability of analytical logic."
+    }
+  ],
+  "final_assessment": {
+    "summary": "The submitted food delivery semantic model is materially complete for analytics and demonstrates strong business-oriented documentation. Its main weakness is not lack of domain content, but lack of formal ontology rigor. The OWL file captures classes, attributes, relationships, and mappings, yet many semantics remain descriptive instead of logically enforced. As a result, the model is suitable as a semantic analytics catalog, but only moderately mature as an enterprise ontology for compliance-grade validation and reasoning.",
+    "overall_score": 75,
+    "overall_status": "Moderate Issues"
+  }
+}
