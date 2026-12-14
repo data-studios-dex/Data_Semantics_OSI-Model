@@ -1,0 +1,104 @@
+{
+  "report": {
+    "title": "Ontology Validation Report",
+    "summary": {
+      "completeness": {
+        "score": 0,
+        "status": "Not Assessed"
+      },
+      "accuracy": {
+        "score": 0,
+        "status": "Not Assessed"
+      },
+      "efficiency": {
+        "score": 0,
+        "status": "Not Assessed"
+      },
+      "overall": {
+        "score": 0,
+        "status": "Incomplete"
+      }
+    },
+    "completeness": [
+      {
+        "area": "Scope Coverage",
+        "score": 0,
+        "status": "Not Assessed",
+        "findings": "No ontology source, competency questions, or domain requirements were provided in the current task payload, so class/property coverage cannot be validated.",
+        "recommendations": "Provide the OWL ontology files and expected domain scope artifacts before rerunning validation."
+      },
+      {
+        "area": "Axiomatization Coverage",
+        "score": 0,
+        "status": "Not Assessed",
+        "findings": "No OWL axioms were available for review; cardinalities, domain/range, disjointness, and restrictions could not be checked.",
+        "recommendations": "Supply the ontology serialization and any design standards for required axioms."
+      },
+      {
+        "area": "Documentation & Traceability",
+        "score": 0,
+        "status": "Not Assessed",
+        "findings": "No provenance, version, changelog, or requirement traceability artifacts were included.",
+        "recommendations": "Add ontology metadata, source references, and requirement-to-term traceability."
+      }
+    ],
+    "accuracy": [
+      {
+        "area": "Semantic Correctness",
+        "score": 0,
+        "status": "Not Assessed",
+        "findings": "Without ontology content, semantic consistency and concept modeling quality cannot be evaluated.",
+        "recommendations": "Provide the ontology and intended semantics for classes, properties, and constraints."
+      },
+      {
+        "area": "Constraint Validity",
+        "score": 0,
+        "status": "Not Assessed",
+        "findings": "No logical constraints were available to test for misuse, contradiction, or under-specification.",
+        "recommendations": "Include OWL restrictions, SHACL shapes if applicable, and validation expectations."
+      },
+      {
+        "area": "Naming & Annotation Quality",
+        "score": 0,
+        "status": "Not Assessed",
+        "findings": "Labels, definitions, comments, and naming conventions could not be reviewed because no entities were supplied.",
+        "recommendations": "Provide the ontology and applicable naming/annotation conventions."
+      }
+    ],
+    "efficiency": [
+      {
+        "area": "Reasoning Performance Risk",
+        "score": 0,
+        "status": "Not Assessed",
+        "findings": "Performance-impacting constructs could not be identified because no ontology was provided.",
+        "recommendations": "Share the ontology and target reasoner/profile so computational efficiency can be assessed."
+      },
+      {
+        "area": "Redundancy & Modularity",
+        "score": 0,
+        "status": "Not Assessed",
+        "findings": "Module boundaries, duplicate axioms, and reuse opportunities could not be analyzed.",
+        "recommendations": "Provide ontology modules/imports and repository structure for modularity review."
+      },
+      {
+        "area": "Governance Readiness",
+        "score": 0,
+        "status": "Not Assessed",
+        "findings": "No evidence was available for release process, ownership, lifecycle controls, or validation automation.",
+        "recommendations": "Add governance artifacts such as ownership, review workflow, and CI validation rules."
+      }
+    ],
+    "findings": [
+      "Blocking Issue: The current request specifies output delivery requirements but does not include the ontology artifact to validate.",
+      "Impact: A substantive completeness, accuracy, and efficiency audit cannot be performed without the OWL source and related requirements context.",
+      "Interim Result: This report preserves the required validation structure while clearly marking all evaluation areas as not assessed due to missing evidence."
+    ],
+    "actionable_recommendations": [
+      "Provide the ontology file(s) in RDF/XML, Turtle, OWL/XML, or Functional Syntax.",
+      "Include intended scope, competency questions, or business/domain requirements.",
+      "Share modeling standards for naming, annotations, and axiom requirements.",
+      "Provide target reasoning profile, expected imports, and any SHACL or QA rules.",
+      "Rerun validation once source artifacts are available to obtain evidence-based scoring."
+    ]
+  }
+}
