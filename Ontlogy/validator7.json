@@ -1,0 +1,107 @@
+{
+  "overall_validation_summary": {
+    "overall_validation_score": 61,
+    "accuracy_score": 69,
+    "efficiency_score": 98,
+    "completeness_score": 17,
+    "overall_status": "PASS WITH WARNINGS"
+  },
+  "assessments": {
+    "completeness": [
+      {
+        "severity": "High",
+        "area": "Object Coverage",
+        "issue": "The YAML defines 18 datasets and 36 metrics, but the ontology models only the 18 datasets as classes and explicitly states \"Measure properties: 0\" and \"measures folded into data properties\". No ontology elements represent the YAML metrics total_order_revenue, average_order_value, cancellation_rate_pct, or the other 33 metrics, and no documented metric pattern is present.",
+        "recommendation": "Add explicit ontology support for all 36 YAML metrics using a documented pattern such as metric classes, derived measure properties, or named calculation resources, and annotate each metric with source columns, formula, grain, and status filters."
+      },
+      {
+        "severity": "High",
+        "area": "Attribute Coverage",
+        "issue": "The ontology covers the 154 YAML dataset fields as datatype properties, but 19 YAML foreign-key attributes are not modeled with source-faithful semantics because their key role is not identified and several are only paired with object properties without a documented abstraction decision. Affected foreign keys include customer_addresses.customer_id, orders.customer_id, orders.restaurant_id, order_items.order_id, order_items.item_id, menu_items.section_id, deliveries.order_id, deliveries.agent_id, payments.order_id, reviews.order_id, reviews.customer_id, reviews.restaurant_id, reviews.agent_id, support_tickets.order_id, and support_tickets.customer_id.",
+        "recommendation": "Preserve foreign-key traceability by annotating each FK datatype property as a key/reference, documenting whether the object property is an abstraction over the FK, and ensuring every YAML FK can be traced as both an attribute and a relationship design decision."
+      },
+      {
+        "severity": "High",
+        "area": "Documentation Coverage",
+        "issue": "Source lineage and business-definition coverage are incomplete for ontology elements. The ontology header cites a different source file name than the actual YAML, object properties carry relationship annotations but classes and datatype properties generally lack source-file lineage back to the authoritative YAML element, and no ontology elements document the 36 YAML metrics.",
+        "recommendation": "Add consistent source-lineage annotations at ontology, class, property, and metric levels that point to the actual YAML source file and source element names, and extend documentation coverage to derived metrics and design decisions."
+      },
+      {
+        "severity": "Medium",
+        "area": "Relationship Coverage",
+        "issue": "YAML defines 24 relationships, and the ontology includes matching inverse pairs for those 24 sources, but the ontology adds an extra inverse object property for every YAML relationship, producing 48 object properties not explicitly declared in YAML. This is only partly documented through inverseOf and sourceRelationship annotations, so ontology-to-YAML reconciliation is not one-to-one.",
+        "recommendation": "Document the bidirectional modeling convention explicitly in the ontology metadata and, if this is the intended pattern, annotate each inverse as ontology-added but derived from the corresponding YAML relationship to keep traceability unambiguous."
+      },
+      {
+        "severity": "Low",
+        "area": "Input Validation",
+        "issue": "The YAML and OWL files were both read successfully and parsed for comparison, and no glossary was provided. Business-definition and metric-semantics checks were therefore limited to the YAML and ontology contents and this did not reduce the score.",
+        "recommendation": "Keep supplying the authoritative YAML and optionally add a glossary when business definitions or metric semantics need independent validation."
+      }
+    ],
+    "accuracy": [
+      {
+        "severity": "Medium",
+        "area": "Metadata Accuracy",
+        "issue": "The ontology source metadata does not match the actual YAML input. The OWL header dcterms:source and embedded comments cite Food-delivery-Context-OSI.yaml, while the validated YAML file is Food-delivery-Context.yaml.",
+        "recommendation": "Update all ontology source annotations and comments to the exact authoritative YAML file name actually used for generation, and avoid retaining stale file references from prior runs."
+      },
+      {
+        "severity": "Medium",
+        "area": "Source Traceability Accuracy",
+        "issue": "The ontology contains elements with no YAML source counterpart: 36 YAML metrics are absent, while 24 ontology-added inverse relationship properties such as customer_places_order, restaurant_has_order, and order_has_delivery do not exist as named relationships in the YAML and are not individually marked as inferred or ontology-added extensions.",
+        "recommendation": "Mark non-YAML ontology elements explicitly as derived inverses or ontology-added constructs and add traceability annotations that distinguish direct YAML elements from inferred or convenience elements."
+      },
+      {
+        "severity": "Medium",
+        "area": "Technical Accuracy",
+        "issue": "YAML relationship semantics for one-to-one links are not fully enforced in OWL. For orders_to_deliveries, deliveries_to_agent_payouts, orders_to_payments, and orders_to_reviews, the forward property is declared owl:FunctionalProperty but the inverse property is not inverse-functional and no max-cardinality restriction is present, so OWL does not actually encode one-to-one semantics on both sides.",
+        "recommendation": "For each one-to-one relationship, add the complementary inverse-functional characteristic or explicit max-cardinality restrictions so the ontology enforces one-to-one semantics rather than documenting them only in annotations."
+      },
+      {
+        "severity": "Medium",
+        "area": "Naming Convention Consistency",
+        "issue": "Ontology technical names drift from YAML naming conventions without a documented rule. YAML dataset and field names use snake_case such as customer_addresses, total_reviews, and reviewed_at, while ontology class and property local names use PascalCase and camelCase such as CustomerAddress, totalReviews, and reviewedAt; several object-property labels are also generic duplicates such as belongsTo, hasReview, and hasOrder across multiple domains.",
+        "recommendation": "Publish and annotate a naming-convention policy that maps YAML snake_case to ontology naming patterns, and make repeated object-property labels more specific where needed to improve human readability and governance traceability."
+      },
+      {
+        "severity": "Low",
+        "area": "Duplicate Detection",
+        "issue": "Duplicate detection was rechecked in both directions: no duplicate classes or duplicate datatype/object property IRIs were found across 18 classes, 154 datatype properties, and 48 object properties. Repeated labels such as belongsTo and hasReview occur on different properties but do not reuse the same IRI.",
+        "recommendation": "Keep enforcing unique IRIs and continue monitoring repeated human-readable labels so they remain intentional and documented."
+      }
+    ],
+    "efficiency": [
+      {
+        "severity": "Low",
+        "area": "Structural Efficiency",
+        "issue": "E1 was checked across the relationship model and no property was found to use multiple overlapping constraint mechanisms on the same side; the ontology mainly uses owl:FunctionalProperty plus annotation-based cardinality, and no duplicate cardinality restriction axioms were present.",
+        "recommendation": "Keep using a single clear constraint pattern per property, or document any future cases where both logical axioms and annotations are intentionally combined."
+      },
+      {
+        "severity": "Low",
+        "area": "Reusability",
+        "issue": "Comparable patterns were rechecked across all 24 relationship sources and 18 bindings. The ontology consistently uses class plus datatype-property bindings and forward/inverse object-property pairs, with the main gap being missing metric modeling rather than inconsistent reusable templates.",
+        "recommendation": "Preserve the current reusable dataset-to-class and relationship-pair templates, and extend the same template discipline to metric modeling."
+      },
+      {
+        "severity": "Low",
+        "area": "Redundant Metadata",
+        "issue": "E3 was checked across ontology header, classes, and properties. No clear cases were found where the same element carried identical text redundantly across multiple annotation fields such as comment and business definition.",
+        "recommendation": "Maintain the current practice of avoiding duplicated annotation text across fields."
+      },
+      {
+        "severity": "Low",
+        "area": "Duplicate Documentation",
+        "issue": "E4 was checked across forward and inverse property pairs. Annotation depth is asymmetric but not textually duplicated: inverse pairs usually have distinct comments and no near-identical duplicate documentation blocks were found.",
+        "recommendation": "Keep forward and inverse documentation differentiated, and add missing lineage annotations symmetrically if richer documentation is introduced."
+      },
+      {
+        "severity": "Low",
+        "area": "Unnecessary Complexity",
+        "issue": "E5 was checked against the class hierarchy and the ontology uses a flat class model of 18 concrete classes with no abstract superclass layering. No sparsely used abstract layers or unnecessary hierarchy depth were found.",
+        "recommendation": "Keep the hierarchy flat unless future reasoning requirements justify additional abstraction layers."
+      }
+    ]
+  }
+}
