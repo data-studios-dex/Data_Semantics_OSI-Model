@@ -1,0 +1,204 @@
+{
+  "validation_scope": {
+    "repository": "data-studios-dex/Data_Semantics_OSI-Model",
+    "branch": "main",
+    "yaml_file": "Ontlogy/OWL Validator/Food-delivery-Context.yaml",
+    "owl_file": "Ontlogy/OWL Validator/food_delivery_semantic_model_ontology.owl"
+  },
+  "github_urls": {
+    "original_yaml_file": "https://github.com/data-studios-dex/Data_Semantics_OSI-Model/blob/main/Ontlogy/OWL%20Validator/Food-delivery-Context.yaml",
+    "original_owl_file": "https://github.com/data-studios-dex/Data_Semantics_OSI-Model/blob/main/Ontlogy/OWL%20Validator/food_delivery_semantic_model_ontology.owl",
+    "uploaded_markdown_validation_report": "https://github.com/data-studios-dex/Data_Semantics_OSI-Model/blob/main/Ontlogy/validator8.md",
+    "uploaded_json_validation_report": "https://github.com/data-studios-dex/Data_Semantics_OSI-Model/blob/main/Ontlogy/validator8.json"
+  },
+  "overall_summary": {
+    "overall_score": 84,
+    "status": "Pass with Improvements Required",
+    "summary": "The ontology is broadly aligned with the YAML semantic model and demonstrates strong structural coverage of datasets, fields, relationships, and source bindings. Main issues include provenance mismatch, overinclusive PII tagging, missing formal OWL constraints, and absence of first-class metric modeling."
+  },
+  "scores": {
+    "completeness": {
+      "score": 89,
+      "status": "Pass"
+    },
+    "accuracy": {
+      "score": 78,
+      "status": "Moderate Concern"
+    },
+    "efficiency": {
+      "score": 84,
+      "status": "Pass"
+    },
+    "traceability": {
+      "score": 91,
+      "status": "Pass"
+    },
+    "governance_readiness": {
+      "score": 76,
+      "status": "Moderate Concern"
+    }
+  },
+  "assessment_tables": {
+    "completeness": [
+      {
+        "area": "Class Coverage",
+        "score": 95,
+        "status": "Pass",
+        "finding": "YAML defines 18 datasets; OWL contains 18 corresponding classes."
+      },
+      {
+        "area": "Field Coverage",
+        "score": 92,
+        "status": "Pass",
+        "finding": "OWL declares 154 datatype properties and broad source field coverage."
+      },
+      {
+        "area": "Relationship Coverage",
+        "score": 94,
+        "status": "Pass",
+        "finding": "YAML relationships are represented with inverse object properties and join metadata."
+      },
+      {
+        "area": "Metric Coverage",
+        "score": 58,
+        "status": "Gap",
+        "finding": "YAML metrics exist but are not represented as first-class OWL resources."
+      },
+      {
+        "area": "Data Source Binding Coverage",
+        "score": 96,
+        "status": "Pass",
+        "finding": "Each class has a corresponding DataBinding with table and column mappings."
+      }
+    ],
+    "accuracy": [
+      {
+        "area": "Source-to-Ontology Naming Accuracy",
+        "score": 68,
+        "status": "Concern",
+        "finding": "OWL header references Food-delivery-Context-OSI.yaml while the verified source file is Food-delivery-Context.yaml."
+      },
+      {
+        "area": "Semantic Alignment",
+        "score": 83,
+        "status": "Pass",
+        "finding": "Most class comments and property labels accurately reflect YAML business semantics."
+      },
+      {
+        "area": "Type Mapping Accuracy",
+        "score": 85,
+        "status": "Pass",
+        "finding": "Primitive mappings from YAML SQL types to XSD types are reasonable."
+      },
+      {
+        "area": "Sensitivity / PII Accuracy",
+        "score": 60,
+        "status": "Concern",
+        "finding": "PII tagging appears overinclusive and includes several monetary/order fields not inherently PII."
+      },
+      {
+        "area": "Annotation Quality",
+        "score": 76,
+        "status": "Moderate Concern",
+        "finding": "Annotations are rich but include semantically inconsistent icon usage, notably for Review."
+      }
+    ],
+    "efficiency": [
+      {
+        "area": "Structural Simplicity",
+        "score": 88,
+        "status": "Pass",
+        "finding": "Consistent naming conventions and predictable class/property structure improve readability."
+      },
+      {
+        "area": "Reasoning Efficiency",
+        "score": 73,
+        "status": "Moderate Concern",
+        "finding": "Limited use of formal restrictions keeps reasoning simple but weakens inferencing power."
+      },
+      {
+        "area": "Maintainability",
+        "score": 86,
+        "status": "Pass",
+        "finding": "Stable namespace and regular generation patterns support maintainability."
+      },
+      {
+        "area": "Redundancy Management",
+        "score": 79,
+        "status": "Moderate Concern",
+        "finding": "Relationships are represented both as foreign key datatype properties and object properties."
+      },
+      {
+        "area": "Query/Consumption Readiness",
+        "score": 92,
+        "status": "Pass",
+        "finding": "DataBinding and columnMapping annotations strongly support traceability and semantic consumption."
+      }
+    ]
+  },
+  "evidence": {
+    "verified_counts_from_owl_comment": {
+      "classes": 18,
+      "data_properties": 154,
+      "object_properties": 48,
+      "data_bindings": 18
+    },
+    "traceability_annotations": [
+      "ont:sourceRelationship",
+      "ont:joinKey",
+      "ont:fromEntityId",
+      "ont:toEntityId",
+      "ont:table",
+      "ont:columnMapping",
+      "ont:boundClass"
+    ],
+    "identified_issues": [
+      "Ontology header source file mismatch",
+      "Overinclusive PII propagation from YAML to OWL",
+      "Metrics omitted as first-class ontology constructs",
+      "Weak formal OWL constraints for required fields and keys",
+      "Semantically inconsistent icon assignment for Review"
+    ]
+  },
+  "actionable_recommendations": [
+    {
+      "priority": "High",
+      "recommendation": "Correct ontology header/source references to exactly match the repository YAML filename and path.",
+      "expected_benefit": "Restores provenance accuracy and audit traceability."
+    },
+    {
+      "priority": "High",
+      "recommendation": "Reassess and refine PII classification in the YAML and regenerate OWL so only true personal or regulated identifiers are flagged.",
+      "expected_benefit": "Improves compliance precision and avoids overclassification."
+    },
+    {
+      "priority": "High",
+      "recommendation": "Add explicit OWL axioms for keys and cardinality where semantics are business-critical.",
+      "expected_benefit": "Improves semantic rigor and validation strength."
+    },
+    {
+      "priority": "Medium",
+      "recommendation": "Model YAML metrics as first-class ontology resources.",
+      "expected_benefit": "Completes the semantic analytics layer and improves reuse."
+    },
+    {
+      "priority": "Medium",
+      "recommendation": "Standardize iconography and annotation quality, especially for semantically mismatched icons.",
+      "expected_benefit": "Improves usability and semantic clarity."
+    },
+    {
+      "priority": "Medium",
+      "recommendation": "Declare core class disjointness where appropriate.",
+      "expected_benefit": "Reduces unintended inferences and improves logical quality."
+    },
+    {
+      "priority": "Low",
+      "recommendation": "Add SHACL shapes or complementary validation artifacts for operational data-quality enforcement.",
+      "expected_benefit": "Strengthens runtime governance beyond OWL expressivity."
+    }
+  ],
+  "final_verdict": {
+    "status": "Pass with Improvements Required",
+    "statement": "The ontology is substantially complete, traceable, and usable as a semantic representation of the food delivery analytic domain, but improvements are required for provenance precision, formal semantic rigor, and governance-grade sensitivity classification."
+  }
+}
