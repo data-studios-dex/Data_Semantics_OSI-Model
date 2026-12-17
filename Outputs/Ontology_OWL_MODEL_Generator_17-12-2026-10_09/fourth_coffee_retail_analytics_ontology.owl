@@ -1,0 +1,1001 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+    xml:base="http://example.org/ontology/fourth-coffee-retail-analytics/"
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+    xmlns:ont="http://example.org/ontology/fourth-coffee-retail-analytics/"
+    xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+    xmlns:dcterms="http://purl.org/dc/terms/">
+
+    <!-- ============================================================
+         ONTOLOGY HEADER
+         ============================================================ -->
+
+    <owl:Ontology rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/">
+        <owl:versionIRI rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/1.0/"/>
+        <owl:versionInfo>1.0</owl:versionInfo>
+        <rdfs:label>Fourth Coffee Retail Analytics</rdfs:label>
+        <rdfs:comment>Semantic model for Fourth Coffee retail operations analytics. This model supports analysis of customer orders, product sales, store performance, supplier relationships, and inventory shipments across the Fourth Coffee retail chain. The model enables revenue analysis, customer behavior analysis, product performance tracking, store operations monitoring, and supply chain analytics.</rdfs:comment>
+        <dcterms:source>Context-03.yaml</dcterms:source>
+        <ont:sourceFormat>OSI Semantic Model</ont:sourceFormat>
+    </owl:Ontology>
+
+    <!--
+        Source file:        Context-03.yaml
+        Detected format:    Format A - OSI Semantic Model (version 1.0)
+        Excluded datasets:  None (no load_audit dataset present)
+        Icon choices:       Store -> 📍 U+1F4CD (location); Supplier -> 🏭 U+1F3ED (manufacturer/supplier); ShipmentItem -> 📄 U+1F4C4 (document/line item)
+        Classes: 8 | Data properties: 35 | Measure properties: 9 | Object properties: 18 | Data bindings: 8
+    -->
+
+    <!-- ============================================================
+         ANNOTATION PROPERTY DECLARATIONS
+         ============================================================ -->
+
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/icon"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/iconCode"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/color"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/propertyType"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/isIdentifier"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/isPII"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/isMeasure"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/isDerived"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/expression"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/typeInferred"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/unit"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/enumValues"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/cardinality"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/cardinalitySource"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/fromEntityId"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/toEntityId"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/joinKey"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/sourceRelationship"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/sourceFormat"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/boundClass"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/boundEntityId"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/source"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/table"/>
+    <owl:AnnotationProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/columnMapping"/>
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#prefLabel"/>
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#altLabel"/>
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/source"/>
+
+    <!-- ============================================================
+         ENTITY TYPES (CLASSES)
+         ============================================================ -->
+
+    <owl:Class rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/Customer">
+        <rdfs:label>Customer</rdfs:label>
+        <skos:prefLabel>Customers</skos:prefLabel>
+        <rdfs:comment>A customer registered in the loyalty program, identified by a unique customer identifier and associated with contact details, loyalty tier, and lifetime spend.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/"/>
+        <ont:icon>👤</ont:icon>
+        <ont:iconCode>U+1F464</ont:iconCode>
+        <ont:color>#0078D4</ont:color>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/Order">
+        <rdfs:label>Order</rdfs:label>
+        <skos:prefLabel>Orders</skos:prefLabel>
+        <rdfs:comment>A customer order transaction placed at a store location, capturing the order total, status, payment method, and the timestamp of the transaction.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/"/>
+        <ont:icon>🧾</ont:icon>
+        <ont:iconCode>U+1F9FE</ont:iconCode>
+        <ont:color>#107C10</ont:color>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/OrderItem">
+        <rdfs:label>OrderItem</rdfs:label>
+        <skos:prefLabel>Order Line Items</skos:prefLabel>
+        <rdfs:comment>A single product line within a customer order, recording the product, quantity ordered, and unit sale price for detailed product-level revenue attribution.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/"/>
+        <ont:icon>🛒</ont:icon>
+        <ont:iconCode>U+1F6D2</ont:iconCode>
+        <ont:color>#00B7C3</ont:color>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/Product">
+        <rdfs:label>Product</rdfs:label>
+        <skos:prefLabel>Products</skos:prefLabel>
+        <rdfs:comment>A product offered by Fourth Coffee, described by its name, category, catalog price, country of origin, organic certification status, and supplying supplier.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/"/>
+        <ont:icon>📦</ont:icon>
+        <ont:iconCode>U+1F4E6</ont:iconCode>
+        <ont:color>#5C2D91</ont:color>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/Store">
+        <rdfs:label>Store</rdfs:label>
+        <skos:prefLabel>Stores</skos:prefLabel>
+        <rdfs:comment>A physical Fourth Coffee retail store location identified by a unique store identifier, with geographic attributes, opening date, and seating capacity.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/"/>
+        <ont:icon>📍</ont:icon>
+        <ont:iconCode>U+1F4CD</ont:iconCode>
+        <ont:color>#CA5010</ont:color>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/Supplier">
+        <rdfs:label>Supplier</rdfs:label>
+        <skos:prefLabel>Suppliers</skos:prefLabel>
+        <rdfs:comment>A supplier company that provides products or fulfills shipments to Fourth Coffee stores, characterized by country of operation, sustainability certification, and quality rating.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/"/>
+        <ont:icon>🏭</ont:icon>
+        <ont:iconCode>U+1F3ED</ont:iconCode>
+        <ont:color>#FFB900</ont:color>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment">
+        <rdfs:label>Shipment</rdfs:label>
+        <skos:prefLabel>Shipments</skos:prefLabel>
+        <rdfs:comment>An inbound inventory shipment from a supplier to a store, tracking dispatch and arrival dates, delivery status, and total shipment weight.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/"/>
+        <ont:icon>🚚</ont:icon>
+        <ont:iconCode>U+1F69A</ont:iconCode>
+        <ont:color>#D83B01</ont:color>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/ShipmentItem">
+        <rdfs:label>ShipmentItem</rdfs:label>
+        <skos:prefLabel>Shipment Line Items</skos:prefLabel>
+        <rdfs:comment>A single product line within an inbound shipment, recording the product and quantity received for detailed product-level inventory replenishment tracking.</rdfs:comment>
+        <rdfs:isDefinedBy rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/"/>
+        <ont:icon>📄</ont:icon>
+        <ont:iconCode>U+1F4C4</ont:iconCode>
+        <ont:color>#E3008C</ont:color>
+    </owl:Class>
+
+    <!-- ============================================================
+         DATA PROPERTIES
+         ============================================================ -->
+
+    <!-- Customer properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/customer_customerId">
+        <rdfs:label>customerId</rdfs:label>
+        <skos:prefLabel>Customer Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Customer"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Unique identifier for a customer. Primary key for the customers table.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/customer_name">
+        <rdfs:label>name</rdfs:label>
+        <skos:prefLabel>Customer Name</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Customer"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Full name of the customer. Contains personally identifiable information (PII).</rdfs:comment>
+        <ont:isPII rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isPII>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/customer_email">
+        <rdfs:label>email</rdfs:label>
+        <skos:prefLabel>Email Address</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Customer"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Contact email address of the customer. Contains personally identifiable information (PII). Must be unique across all customers.</rdfs:comment>
+        <ont:isPII rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isPII>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/customer_loyaltyTier">
+        <rdfs:label>loyaltyTier</rdfs:label>
+        <skos:prefLabel>Loyalty Tier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Customer"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Loyalty program tier assigned to the customer (e.g., Gold, Silver, Bronze). Used for customer segmentation and targeted marketing analysis.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/customer_joinDate">
+        <rdfs:label>joinDate</rdfs:label>
+        <skos:prefLabel>Join Date</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Customer"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+        <rdfs:comment>Date the customer joined the loyalty program. Used for customer acquisition analysis, cohort analysis, and customer tenure calculations.</rdfs:comment>
+        <ont:propertyType>date</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- Customer measures -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/customer_totalSpend">
+        <rdfs:label>totalSpend</rdfs:label>
+        <skos:prefLabel>Total Lifetime Spend</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Customer"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:comment>Lifetime spend amount for the customer across all historical orders. Represents cumulative revenue from this customer. Contains sensitive financial information (PII).</rdfs:comment>
+        <ont:isPII rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isPII>
+        <ont:isMeasure rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isMeasure>
+        <ont:propertyType>decimal</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- Order properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/order_orderId">
+        <rdfs:label>orderId</rdfs:label>
+        <skos:prefLabel>Order Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Unique identifier for a customer order. Primary key for the orders table.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/order_customerId">
+        <rdfs:label>customerId</rdfs:label>
+        <skos:prefLabel>Customer Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the related customer who placed the order. Foreign key to customers.customer_id.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/order_storeId">
+        <rdfs:label>storeId</rdfs:label>
+        <skos:prefLabel>Store Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the store where the order was processed. Foreign key to stores.store_id.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/order_timestamp">
+        <rdfs:label>timestamp</rdfs:label>
+        <skos:prefLabel>Order Timestamp</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:comment>Date and time when the order was placed. Primary time dimension for sales and revenue analysis. Use this field for time-series analysis, trend analysis, and period comparisons.</rdfs:comment>
+        <ont:propertyType>datetime</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/order_status">
+        <rdfs:label>status</rdfs:label>
+        <skos:prefLabel>Order Status</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Indicates the current status of the order (e.g., Completed, Pending, Cancelled). Use for filtering orders by fulfillment state.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/order_paymentMethod">
+        <rdfs:label>paymentMethod</rdfs:label>
+        <skos:prefLabel>Payment Method</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Payment method used to pay for the order (e.g., Credit Card, Cash, Mobile Payment). Contains sensitive payment information (PII). Use for payment method analysis.</rdfs:comment>
+        <ont:isPII rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isPII>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- Order measures -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/order_total">
+        <rdfs:label>total</rdfs:label>
+        <skos:prefLabel>Order Total Amount</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:comment>Total monetary amount of the order including all line items. This is an order-level measure and should not be summed after joining to order_items.</rdfs:comment>
+        <ont:isMeasure rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isMeasure>
+        <ont:propertyType>decimal</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- OrderItem properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/orderItem_orderId">
+        <rdfs:label>orderId</rdfs:label>
+        <skos:prefLabel>Order Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/OrderItem"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the related order record. Foreign key to orders.order_id. Part of composite primary key.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/orderItem_productId">
+        <rdfs:label>productId</rdfs:label>
+        <skos:prefLabel>Product Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/OrderItem"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the related product record. Foreign key to products.product_id. Part of composite primary key.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- OrderItem measures -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/orderItem_quantity">
+        <rdfs:label>quantity</rdfs:label>
+        <skos:prefLabel>Quantity Ordered</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/OrderItem"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:comment>Number of units of the product in the order line. Use for calculating units sold and product-level revenue.</rdfs:comment>
+        <ont:isMeasure rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isMeasure>
+        <ont:propertyType>integer</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/orderItem_unitPrice">
+        <rdfs:label>unitPrice</rdfs:label>
+        <skos:prefLabel>Unit Sale Price</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/OrderItem"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:comment>Unit sale price of the product at the time of the order. Represents the actual selling price which may differ from the product catalog price. Multiply by quantity to calculate line-item revenue.</rdfs:comment>
+        <ont:isMeasure rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isMeasure>
+        <ont:propertyType>decimal</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- Product properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/product_productId">
+        <rdfs:label>productId</rdfs:label>
+        <skos:prefLabel>Product Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Unique identifier for a product. Primary key for the products table.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/product_name">
+        <rdfs:label>name</rdfs:label>
+        <skos:prefLabel>Product Name</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Name of the product.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/product_category">
+        <rdfs:label>category</rdfs:label>
+        <skos:prefLabel>Product Category</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Product category classification (e.g., Beverage, Food, Merchandise). Use for product category analysis and category performance tracking.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/product_origin">
+        <rdfs:label>origin</rdfs:label>
+        <skos:prefLabel>Product Origin Country</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Country of origin of the coffee beans or product. Use for origin-based analysis and sourcing geography analysis. May be NULL for some products.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/product_isOrganic">
+        <rdfs:label>isOrganic</rdfs:label>
+        <skos:prefLabel>Is Organic Product</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+        <rdfs:comment>Indicates whether the product is certified organic. BIT type: 1 = organic, 0 = not organic. Use for organic product analysis and sustainability reporting.</rdfs:comment>
+        <ont:propertyType>boolean</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/product_supplierId">
+        <rdfs:label>supplierId</rdfs:label>
+        <skos:prefLabel>Supplier Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the supplier that provides the product. Foreign key to suppliers.supplier_id.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- Product measures -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/product_price">
+        <rdfs:label>price</rdfs:label>
+        <skos:prefLabel>Product Catalog Price</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:comment>Unit price of the product in the product catalog. This is the standard catalog price and may differ from actual selling price in orders.</rdfs:comment>
+        <ont:isMeasure rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isMeasure>
+        <ont:propertyType>decimal</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- Store properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/store_storeId">
+        <rdfs:label>storeId</rdfs:label>
+        <skos:prefLabel>Store Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Store"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Unique identifier for a store. Primary key for the stores table.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/store_name">
+        <rdfs:label>name</rdfs:label>
+        <skos:prefLabel>Store Name</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Store"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Name of the store location.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/store_city">
+        <rdfs:label>city</rdfs:label>
+        <skos:prefLabel>Store City</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Store"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>City where the store is located. Use for city-level geographic analysis.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/store_state">
+        <rdfs:label>state</rdfs:label>
+        <skos:prefLabel>Store State</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Store"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>State or province where the store is located. Use for state-level geographic analysis.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/store_openDate">
+        <rdfs:label>openDate</rdfs:label>
+        <skos:prefLabel>Store Opening Date</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Store"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+        <rdfs:comment>Date the store location opened. Use for store lifecycle analysis and store age calculations.</rdfs:comment>
+        <ont:propertyType>date</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- Store measures -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/store_capacity">
+        <rdfs:label>capacity</rdfs:label>
+        <skos:prefLabel>Store Seating Capacity</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Store"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:comment>Seating capacity of the store. Use for store size analysis and capacity utilization calculations.</rdfs:comment>
+        <ont:isMeasure rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isMeasure>
+        <ont:propertyType>integer</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- Supplier properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/supplier_supplierId">
+        <rdfs:label>supplierId</rdfs:label>
+        <skos:prefLabel>Supplier Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Supplier"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Unique identifier for a supplier. Primary key for the suppliers table.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/supplier_name">
+        <rdfs:label>name</rdfs:label>
+        <skos:prefLabel>Supplier Name</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Supplier"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Name of the supplier company.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/supplier_country">
+        <rdfs:label>country</rdfs:label>
+        <skos:prefLabel>Supplier Country</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Supplier"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Country where the supplier operates. Use for supplier geographic analysis and sourcing country analysis.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/supplier_certification">
+        <rdfs:label>certification</rdfs:label>
+        <skos:prefLabel>Supplier Certification</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Supplier"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Sustainability or quality certification held by the supplier (e.g., Fair Trade, Organic, Rainforest Alliance). Use for sustainability analysis and certified sourcing tracking.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- Supplier measures -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/supplier_rating">
+        <rdfs:label>rating</rdfs:label>
+        <skos:prefLabel>Supplier Quality Rating</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Supplier"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:comment>Quality rating score for the supplier (typically 0.0 to 5.0). Use for supplier quality analysis and supplier performance tracking.</rdfs:comment>
+        <ont:isMeasure rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isMeasure>
+        <ont:propertyType>decimal</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- Shipment properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_shipmentId">
+        <rdfs:label>shipmentId</rdfs:label>
+        <skos:prefLabel>Shipment Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Unique identifier for a shipment. Primary key for the shipments table.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_supplierId">
+        <rdfs:label>supplierId</rdfs:label>
+        <skos:prefLabel>Supplier Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the supplier that sent the shipment. Foreign key to suppliers.supplier_id.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_storeId">
+        <rdfs:label>storeId</rdfs:label>
+        <skos:prefLabel>Store Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the store that received the shipment. Foreign key to stores.store_id.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_dispatchDate">
+        <rdfs:label>dispatchDate</rdfs:label>
+        <skos:prefLabel>Shipment Dispatch Date</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+        <rdfs:comment>Date the shipment was dispatched from the supplier. Use for shipment dispatch analysis and supplier performance tracking.</rdfs:comment>
+        <ont:propertyType>date</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_arrivalDate">
+        <rdfs:label>arrivalDate</rdfs:label>
+        <skos:prefLabel>Shipment Arrival Date</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+        <rdfs:comment>Date the shipment arrived at the store. May be NULL for shipments not yet arrived. Use for delivery time analysis and on-time delivery tracking.</rdfs:comment>
+        <ont:propertyType>date</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_status">
+        <rdfs:label>status</rdfs:label>
+        <skos:prefLabel>Shipment Status</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>Indicates the current status of the shipment (e.g., In Transit, Delivered, Delayed). Use for filtering shipments by delivery state and tracking shipment progress.</rdfs:comment>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- Shipment measures -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_weight">
+        <rdfs:label>weight</rdfs:label>
+        <skos:prefLabel>Total Shipment Weight</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:comment>Total weight of the shipment. This is a shipment-level measure and should not be summed after joining to shipment_items.</rdfs:comment>
+        <ont:isMeasure rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isMeasure>
+        <ont:propertyType>decimal</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- ShipmentItem properties -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipmentItem_shipmentId">
+        <rdfs:label>shipmentId</rdfs:label>
+        <skos:prefLabel>Shipment Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/ShipmentItem"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the shipment associated with the items. Foreign key to shipments.shipment_id. Part of composite primary key.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipmentItem_productId">
+        <rdfs:label>productId</rdfs:label>
+        <skos:prefLabel>Product Identifier</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/ShipmentItem"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>References the product included in the shipment. Foreign key to products.product_id. Part of composite primary key.</rdfs:comment>
+        <ont:isIdentifier rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isIdentifier>
+        <ont:propertyType>string</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- ShipmentItem measures -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipmentItem_quantity">
+        <rdfs:label>quantity</rdfs:label>
+        <skos:prefLabel>Quantity Shipped</skos:prefLabel>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/ShipmentItem"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:comment>Number of units of the product in the shipment. Use for calculating units received and product-level inventory replenishment.</rdfs:comment>
+        <ont:isMeasure rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ont:isMeasure>
+        <ont:propertyType>integer</ont:propertyType>
+    </owl:DatatypeProperty>
+
+    <!-- ============================================================
+         OBJECT PROPERTIES (RELATIONSHIPS)
+         ============================================================ -->
+
+    <!-- orders_to_customers: Order -> Customer -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/order_placed_by_customer">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>placedBy</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Customer"/>
+        <rdfs:comment>An order is placed by exactly one customer.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/customer_places_order"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>order</ont:fromEntityId>
+        <ont:toEntityId>customer</ont:toEntityId>
+        <ont:joinKey>customer_id=customer_id</ont:joinKey>
+        <ont:sourceRelationship>orders_to_customers</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/customer_places_order">
+        <rdfs:label>places</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Customer"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:comment>A customer places one or more orders.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/order_placed_by_customer"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>customer</ont:fromEntityId>
+        <ont:toEntityId>order</ont:toEntityId>
+        <ont:joinKey>customer_id=customer_id</ont:joinKey>
+        <ont:sourceRelationship>orders_to_customers</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- orders_to_stores: Order -> Store -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/order_belongs_to_store">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>belongsTo</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Store"/>
+        <rdfs:comment>An order is processed at exactly one store location.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/store_has_order"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>order</ont:fromEntityId>
+        <ont:toEntityId>store</ont:toEntityId>
+        <ont:joinKey>store_id=store_id</ont:joinKey>
+        <ont:sourceRelationship>orders_to_stores</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/store_has_order">
+        <rdfs:label>hasOrder</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Store"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:comment>A store has one or more orders processed at its location.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/order_belongs_to_store"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>store</ont:fromEntityId>
+        <ont:toEntityId>order</ont:toEntityId>
+        <ont:joinKey>store_id=store_id</ont:joinKey>
+        <ont:sourceRelationship>orders_to_stores</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- order_items_to_orders: OrderItem -> Order -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/orderItem_belongs_to_order">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>belongsTo</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/OrderItem"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:comment>An order line item belongs to exactly one order.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/order_contains_orderItem"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>orderItem</ont:fromEntityId>
+        <ont:toEntityId>order</ont:toEntityId>
+        <ont:joinKey>order_id=order_id</ont:joinKey>
+        <ont:sourceRelationship>order_items_to_orders</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/order_contains_orderItem">
+        <rdfs:label>contains</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/OrderItem"/>
+        <rdfs:comment>An order contains one or more order line items.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/orderItem_belongs_to_order"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>order</ont:fromEntityId>
+        <ont:toEntityId>orderItem</ont:toEntityId>
+        <ont:joinKey>order_id=order_id</ont:joinKey>
+        <ont:sourceRelationship>order_items_to_orders</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- order_items_to_products: OrderItem -> Product -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/orderItem_refers_to_product">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>refersTo</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/OrderItem"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:comment>An order line item references exactly one product.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/product_appears_in_orderItem"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>orderItem</ont:fromEntityId>
+        <ont:toEntityId>product</ont:toEntityId>
+        <ont:joinKey>product_id=product_id</ont:joinKey>
+        <ont:sourceRelationship>order_items_to_products</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/product_appears_in_orderItem">
+        <rdfs:label>appearsIn</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/OrderItem"/>
+        <rdfs:comment>A product appears in one or more order line items.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/orderItem_refers_to_product"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>product</ont:fromEntityId>
+        <ont:toEntityId>orderItem</ont:toEntityId>
+        <ont:joinKey>product_id=product_id</ont:joinKey>
+        <ont:sourceRelationship>order_items_to_products</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- products_to_suppliers: Product -> Supplier -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/product_belongs_to_supplier">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>belongsTo</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Supplier"/>
+        <rdfs:comment>A product is supplied by exactly one supplier.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/supplier_has_product"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>product</ont:fromEntityId>
+        <ont:toEntityId>supplier</ont:toEntityId>
+        <ont:joinKey>supplier_id=supplier_id</ont:joinKey>
+        <ont:sourceRelationship>products_to_suppliers</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/supplier_has_product">
+        <rdfs:label>hasProduct</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Supplier"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:comment>A supplier provides one or more products.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/product_belongs_to_supplier"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>supplier</ont:fromEntityId>
+        <ont:toEntityId>product</ont:toEntityId>
+        <ont:joinKey>supplier_id=supplier_id</ont:joinKey>
+        <ont:sourceRelationship>products_to_suppliers</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- shipments_to_suppliers: Shipment -> Supplier -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_belongs_to_supplier">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>belongsTo</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Supplier"/>
+        <rdfs:comment>A shipment originates from exactly one supplier.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/supplier_has_shipment"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>shipment</ont:fromEntityId>
+        <ont:toEntityId>supplier</ont:toEntityId>
+        <ont:joinKey>supplier_id=supplier_id</ont:joinKey>
+        <ont:sourceRelationship>shipments_to_suppliers</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/supplier_has_shipment">
+        <rdfs:label>hasShipment</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Supplier"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:comment>A supplier sends one or more shipments.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_belongs_to_supplier"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>supplier</ont:fromEntityId>
+        <ont:toEntityId>shipment</ont:toEntityId>
+        <ont:joinKey>supplier_id=supplier_id</ont:joinKey>
+        <ont:sourceRelationship>shipments_to_suppliers</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- shipments_to_stores: Shipment -> Store -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_delivers_to_store">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>belongsTo</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Store"/>
+        <rdfs:comment>A shipment is delivered to exactly one store.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/store_has_shipment"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>shipment</ont:fromEntityId>
+        <ont:toEntityId>store</ont:toEntityId>
+        <ont:joinKey>store_id=store_id</ont:joinKey>
+        <ont:sourceRelationship>shipments_to_stores</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/store_has_shipment">
+        <rdfs:label>hasShipment</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Store"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:comment>A store receives one or more inbound shipments.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_delivers_to_store"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>store</ont:fromEntityId>
+        <ont:toEntityId>shipment</ont:toEntityId>
+        <ont:joinKey>store_id=store_id</ont:joinKey>
+        <ont:sourceRelationship>shipments_to_stores</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- shipment_items_to_shipments: ShipmentItem -> Shipment -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipmentItem_belongs_to_shipment">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>belongsTo</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/ShipmentItem"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:comment>A shipment line item belongs to exactly one shipment.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_has_shipmentItem"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>shipmentItem</ont:fromEntityId>
+        <ont:toEntityId>shipment</ont:toEntityId>
+        <ont:joinKey>shipment_id=shipment_id</ont:joinKey>
+        <ont:sourceRelationship>shipment_items_to_shipments</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipment_has_shipmentItem">
+        <rdfs:label>hasShipmentItem</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/ShipmentItem"/>
+        <rdfs:comment>A shipment contains one or more shipment line items.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/shipmentItem_belongs_to_shipment"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>shipment</ont:fromEntityId>
+        <ont:toEntityId>shipmentItem</ont:toEntityId>
+        <ont:joinKey>shipment_id=shipment_id</ont:joinKey>
+        <ont:sourceRelationship>shipment_items_to_shipments</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- shipment_items_to_products: ShipmentItem -> Product -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/shipmentItem_belongs_to_product">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:label>refersTo</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/ShipmentItem"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:comment>A shipment line item references exactly one product.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/product_has_shipmentItem"/>
+        <ont:cardinality>many-to-one</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>shipmentItem</ont:fromEntityId>
+        <ont:toEntityId>product</ont:toEntityId>
+        <ont:joinKey>product_id=product_id</ont:joinKey>
+        <ont:sourceRelationship>shipment_items_to_products</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/product_has_shipmentItem">
+        <rdfs:label>hasShipmentItem</rdfs:label>
+        <rdfs:domain rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <rdfs:range rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/ShipmentItem"/>
+        <rdfs:comment>A product appears in one or more shipment line items.</rdfs:comment>
+        <owl:inverseOf rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/shipmentItem_belongs_to_product"/>
+        <ont:cardinality>one-to-many</ont:cardinality>
+        <ont:cardinalitySource>declared</ont:cardinalitySource>
+        <ont:fromEntityId>product</ont:fromEntityId>
+        <ont:toEntityId>shipmentItem</ont:toEntityId>
+        <ont:joinKey>product_id=product_id</ont:joinKey>
+        <ont:sourceRelationship>shipment_items_to_products</ont:sourceRelationship>
+    </owl:ObjectProperty>
+
+    <!-- ============================================================
+         DATA BINDINGS
+         ============================================================ -->
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/binding_customer">
+        <ont:boundClass rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Customer"/>
+        <ont:boundEntityId>customer</ont:boundEntityId>
+        <ont:source>OSI Semantic Model</ont:source>
+        <ont:table>fourth_coffee.customers</ont:table>
+        <ont:columnMapping>customerId=customer_id</ont:columnMapping>
+        <ont:columnMapping>name=name</ont:columnMapping>
+        <ont:columnMapping>email=email</ont:columnMapping>
+        <ont:columnMapping>loyaltyTier=loyalty_tier</ont:columnMapping>
+        <ont:columnMapping>joinDate=join_date</ont:columnMapping>
+        <ont:columnMapping>totalSpend=total_spend</ont:columnMapping>
+    </ont:DataBinding>
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/binding_order">
+        <ont:boundClass rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Order"/>
+        <ont:boundEntityId>order</ont:boundEntityId>
+        <ont:source>OSI Semantic Model</ont:source>
+        <ont:table>fourth_coffee.orders</ont:table>
+        <ont:columnMapping>orderId=order_id</ont:columnMapping>
+        <ont:columnMapping>customerId=customer_id</ont:columnMapping>
+        <ont:columnMapping>storeId=store_id</ont:columnMapping>
+        <ont:columnMapping>timestamp=timestamp</ont:columnMapping>
+        <ont:columnMapping>total=total</ont:columnMapping>
+        <ont:columnMapping>status=status</ont:columnMapping>
+        <ont:columnMapping>paymentMethod=payment_method</ont:columnMapping>
+    </ont:DataBinding>
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/binding_orderItem">
+        <ont:boundClass rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/OrderItem"/>
+        <ont:boundEntityId>orderItem</ont:boundEntityId>
+        <ont:source>OSI Semantic Model</ont:source>
+        <ont:table>fourth_coffee.order_items</ont:table>
+        <ont:columnMapping>orderId=order_id</ont:columnMapping>
+        <ont:columnMapping>productId=product_id</ont:columnMapping>
+        <ont:columnMapping>quantity=quantity</ont:columnMapping>
+        <ont:columnMapping>unitPrice=unit_price</ont:columnMapping>
+    </ont:DataBinding>
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/binding_product">
+        <ont:boundClass rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Product"/>
+        <ont:boundEntityId>product</ont:boundEntityId>
+        <ont:source>OSI Semantic Model</ont:source>
+        <ont:table>fourth_coffee.products</ont:table>
+        <ont:columnMapping>productId=product_id</ont:columnMapping>
+        <ont:columnMapping>name=name</ont:columnMapping>
+        <ont:columnMapping>category=category</ont:columnMapping>
+        <ont:columnMapping>price=price</ont:columnMapping>
+        <ont:columnMapping>origin=origin</ont:columnMapping>
+        <ont:columnMapping>isOrganic=is_organic</ont:columnMapping>
+        <ont:columnMapping>supplierId=supplier_id</ont:columnMapping>
+    </ont:DataBinding>
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/binding_store">
+        <ont:boundClass rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Store"/>
+        <ont:boundEntityId>store</ont:boundEntityId>
+        <ont:source>OSI Semantic Model</ont:source>
+        <ont:table>fourth_coffee.stores</ont:table>
+        <ont:columnMapping>storeId=store_id</ont:columnMapping>
+        <ont:columnMapping>name=name</ont:columnMapping>
+        <ont:columnMapping>city=city</ont:columnMapping>
+        <ont:columnMapping>state=state</ont:columnMapping>
+        <ont:columnMapping>openDate=open_date</ont:columnMapping>
+        <ont:columnMapping>capacity=capacity</ont:columnMapping>
+    </ont:DataBinding>
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/binding_supplier">
+        <ont:boundClass rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Supplier"/>
+        <ont:boundEntityId>supplier</ont:boundEntityId>
+        <ont:source>OSI Semantic Model</ont:source>
+        <ont:table>fourth_coffee.suppliers</ont:table>
+        <ont:columnMapping>supplierId=supplier_id</ont:columnMapping>
+        <ont:columnMapping>name=name</ont:columnMapping>
+        <ont:columnMapping>country=country</ont:columnMapping>
+        <ont:columnMapping>certification=certification</ont:columnMapping>
+        <ont:columnMapping>rating=rating</ont:columnMapping>
+    </ont:DataBinding>
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/binding_shipment">
+        <ont:boundClass rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/Shipment"/>
+        <ont:boundEntityId>shipment</ont:boundEntityId>
+        <ont:source>OSI Semantic Model</ont:source>
+        <ont:table>fourth_coffee.shipments</ont:table>
+        <ont:columnMapping>shipmentId=shipment_id</ont:columnMapping>
+        <ont:columnMapping>supplierId=supplier_id</ont:columnMapping>
+        <ont:columnMapping>storeId=store_id</ont:columnMapping>
+        <ont:columnMapping>dispatchDate=dispatch_date</ont:columnMapping>
+        <ont:columnMapping>arrivalDate=arrival_date</ont:columnMapping>
+        <ont:columnMapping>status=status</ont:columnMapping>
+        <ont:columnMapping>weight=weight</ont:columnMapping>
+    </ont:DataBinding>
+
+    <ont:DataBinding rdf:about="http://example.org/ontology/fourth-coffee-retail-analytics/binding_shipmentItem">
+        <ont:boundClass rdf:resource="http://example.org/ontology/fourth-coffee-retail-analytics/ShipmentItem"/>
+        <ont:boundEntityId>shipmentItem</ont:boundEntityId>
+        <ont:source>OSI Semantic Model</ont:source>
+        <ont:table>fourth_coffee.shipment_items</ont:table>
+        <ont:columnMapping>shipmentId=shipment_id</ont:columnMapping>
+        <ont:columnMapping>productId=product_id</ont:columnMapping>
+        <ont:columnMapping>quantity=quantity</ont:columnMapping>
+    </ont:DataBinding>
+
+</rdf:RDF>
