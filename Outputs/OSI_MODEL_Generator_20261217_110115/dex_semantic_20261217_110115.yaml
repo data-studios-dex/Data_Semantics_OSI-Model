@@ -1,0 +1,1226 @@
+version: "1.0"
+
+semantic_model:
+  - name: retail_semantic_model
+    description: >-
+      Comprehensive semantic model for retail operations covering customers, orders, products, 
+      stores, suppliers, and shipments. This model supports analytical queries across customer 
+      purchasing behavior, product performance, store operations, supplier management, and 
+      logistics tracking.
+    
+    ai_context:
+      instructions: >-
+        ## Dataset Grain and Purpose
+        
+        - **customers**: One row per customer. Contains customer profile information including loyalty tier and cumulative spend.
+        
+        - **orders**: One row per order. Represents individual customer purchase transactions at stores. Each order references one customer, one store, and one primary product.
+        
+        - **products**: One row per product. Contains product catalog information including pricing, category, origin, and supplier relationship.
+        
+        - **stores**: One row per store location. Contains store profile information including location, opening date, and operational capacity.
+        
+        - **suppliers**: One row per supplier. Contains supplier information including country, certification, and performance rating.
+        
+        - **shipments**: One row per shipment. Represents product deliveries from suppliers to stores. Each shipment references one supplier, one store, and one product.
+        
+        
+        ## Join Guidance
+        
+        **Customer Analysis:**
+        - Join orders to customers via customer_id to analyze customer purchasing patterns
+        - Use customers.total_spend for cumulative customer value
+        - Use orders.total for individual transaction amounts
+        
+        **Product Analysis:**
+        - Join orders to products via product_id to analyze product sales
+        - Join products to suppliers via supplier_id to analyze supplier product portfolio
+        - Use products.price for standard pricing, orders.total for actual transaction amounts
+        
+        **Store Analysis:**
+        - Join orders to stores via store_id to analyze store sales performance
+        - Join shipments to stores via store_id to analyze store inventory replenishment
+        
+        **Supplier Analysis:**
+        - Join products to suppliers via supplier_id to analyze supplier product catalog
+        - Join shipments to suppliers via supplier_id to analyze supplier delivery performance
+        
+        **Shipment Analysis:**
+        - Join shipments to products via product_id to analyze product logistics
+        - Join shipments to stores via store_id to analyze store receiving operations
+        - Join shipments to suppliers via supplier_id to analyze supplier fulfillment
+        
+        
+        ## Double-Counting Prevention
+        
+        **Critical:** The orders dataset contains one row per order. When joining orders to other datasets:
+        
+        - **orders.total** represents the complete order amount. Do NOT sum orders.total after joining to any dataset with higher granularity.
+        
+        - **customers.total_spend** represents cumulative customer spend. Do NOT sum customers.total_spend after joining customers to orders.
+        
+        - When analyzing revenue by product, use orders.total at order grain, not after expanding to order-product relationships.
+        
+        - When analyzing shipment metrics, use shipments.weight at shipment grain.
+        
+        
+        ## Time Analysis
+        
+        **Customer Time Analysis:**
+        - Use customers.join_date for customer acquisition and cohort analysis
+        
+        **Order Time Analysis:**
+        - Use orders.timestamp for sales transaction timing, revenue trends, and order volume analysis
+        - orders.timestamp is DATETIME2(0) providing date and time precision
+        
+        **Shipment Time Analysis:**
+        - Use shipments.dispatch_date for supplier fulfillment timing
+        - Use shipments.arrival_date for delivery completion timing
+        - Calculate delivery duration as arrival_date - dispatch_date
+        
+        **Store Time Analysis:**
+        - Use stores.open_date for store age and maturity analysis
+        
+        
+        ## Metric Guidance
+        
+        **Revenue Metrics:**
+        - Total Revenue: SUM(orders.total) at order grain
+        - Average Order Value: SUM(orders.total) / COUNT(DISTINCT orders.order_id)
+        - Revenue per Customer: SUM(orders.total) / COUNT(DISTINCT orders.customer_id)
+        
+        **Customer Metrics:**
+        - Customer Count: COUNT(DISTINCT customers.customer_id)
+        - Order Count: COUNT(orders.order_id)
+        - Orders per Customer: COUNT(orders.order_id) / COUNT(DISTINCT orders.customer_id)
+        
+        **Product Metrics:**
+        - Product Count: COUNT(DISTINCT products.product_id)
+        - Average Product Price: AVG(products.price)
+        
+        **Shipment Metrics:**
+        - Shipment Count: COUNT(shipments.shipment_id)
+        - Total Shipment Weight: SUM(shipments.weight)
+        - Average Shipment Weight: AVG(shipments.weight)
+        
+        **Supplier Metrics:**
+        - Supplier Count: COUNT(DISTINCT suppliers.supplier_id)
+        - Average Supplier Rating: AVG(suppliers.rating)
+        
+        
+        ## Status and Categorical Analysis
+        
+        **Order Status:**
+        - Use orders.status to filter or group by order processing state
+        - Example values: Completed, Pending, Cancelled
+        
+        **Shipment Status:**
+        - Use shipments.status to filter or group by delivery state
+        - Example values: In Transit, Delivered, Delayed
+        
+        **Loyalty Tier:**
+        - Use customers.loyalty_tier to segment customers by loyalty program level
+        - Example values: Gold, Silver, Bronze
+        
+        **Payment Method:**
+        - Use orders.payment_method to analyze payment preferences
+        - Example values: Credit Card, Debit Card, Cash
+        
+        **Product Category:**
+        - Use products.category for product merchandising analysis
+        - Example values: Beverages, Food, Household
+        
+        
+        ## Query Restrictions and Guidance
+        
+        - The orders.product_id represents the primary product for the order but may not capture all products in multi-item orders
+        - The customers.total_spend is a cumulative field maintained separately from orders.total
+        - Shipment dates may be NULL if arrival_date is not yet recorded for in-transit shipments
+        - Product origin may be NULL for some products
+        - Always use appropriate date truncation functions when aggregating by time periods
+        - Use COALESCE or NULL handling for optional fields like shipments.arrival_date
+        - Filter by status fields to focus on completed or active records as needed
+
+    datasets:
+      - name: customers
+        business_name: Customers
+        description: >-
+          Contains customer profile and enrollment information. Each row represents one unique customer 
+          in the retail system. Includes customer identification, contact information, loyalty program 
+          tier, enrollment date, and cumulative spending. Grain: one row per customer.
+        source: context.customers
+        primary_key:
+          - customer_id
+        fields:
+          - name: customer_id
+            business_name: Customer Identifier
+            description: >-
+              Unique identifier for a customer. Primary key for the customers dataset.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+              - UNIQUE
+          
+          - name: name
+            business_name: Name
+            description: >-
+              Full name of the customer. Contains personally identifiable information (PII).
+            sql_type: VARCHAR(120)
+            constraints:
+              - NOT NULL
+          
+          - name: email
+            business_name: Email
+            description: >-
+              Email address used to contact the customer. Contains personally identifiable information (PII).
+            sql_type: VARCHAR(255)
+            constraints:
+              - NOT NULL
+              - UNIQUE
+          
+          - name: loyalty_tier
+            business_name: Loyalty Tier
+            description: >-
+              Indicates the customer's current loyalty program tier. Used for customer segmentation 
+              and targeted marketing. Example values: Gold, Silver, Bronze.
+            sql_type: VARCHAR(20)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: join_date
+            business_name: Join Date
+            description: >-
+              Date the customer enrolled or was first registered in the retail system. Used for 
+              customer acquisition analysis and cohort segmentation.
+            sql_type: DATE
+            constraints:
+              - NOT NULL
+            dimension:
+              is_time: true
+          
+          - name: total_spend
+            business_name: Total Spend
+            description: >-
+              Cumulative monetary amount the customer has spent across all purchases. This is a 
+              maintained aggregate field representing lifetime customer value.
+            sql_type: NUMERIC(12,2)
+            constraints:
+              - NOT NULL
+              - DEFAULT
+            measure:
+              aggregation: sum
+
+      - name: orders
+        business_name: Orders
+        description: >-
+          Contains customer order transaction records. Each row represents one unique order placed by 
+          a customer at a store. Includes order identification, customer reference, store reference, 
+          product reference, order timestamp, total amount, status, and payment method. 
+          Grain: one row per order.
+        source: context.orders
+        primary_key:
+          - order_id
+        fields:
+          - name: order_id
+            business_name: Order Identifier
+            description: >-
+              Unique identifier for a customer order. Primary key for the orders dataset.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+              - UNIQUE
+          
+          - name: customer_id
+            business_name: Customer Reference
+            description: >-
+              References the related customer record that placed the order. Foreign key to customers.customer_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: store_id
+            business_name: Store Reference
+            description: >-
+              References the store location where the order was placed or fulfilled. Foreign key to stores.store_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: product_id
+            business_name: Product Reference
+            description: >-
+              References the primary product associated with the order record. Foreign key to products.product_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: timestamp
+            business_name: Timestamp
+            description: >-
+              Date and time when the order was created or submitted. Used for sales timing analysis, 
+              revenue trends, and order volume patterns. Precision to the second.
+            sql_type: DATETIME2(0)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_time: true
+          
+          - name: total
+            business_name: Total
+            description: >-
+              Monetary amount representing the total value of the order. This is the primary revenue 
+              measure for order-level analysis.
+            sql_type: NUMERIC(12,2)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: sum
+          
+          - name: status
+            business_name: Status
+            description: >-
+              Indicates the current processing status of the order. Used for order lifecycle tracking 
+              and operational reporting. Example values: Completed, Pending, Cancelled.
+            sql_type: VARCHAR(20)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: payment_method
+            business_name: Payment Method
+            description: >-
+              Method of payment used to pay for the order. Used for payment preference analysis. 
+              Example values: Credit Card, Debit Card, Cash, Digital Wallet.
+            sql_type: VARCHAR(20)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+
+      - name: products
+        business_name: Products
+        description: >-
+          Contains product catalog information. Each row represents one unique product available for 
+          sale. Includes product identification, name, category, pricing, origin, organic certification, 
+          and supplier reference. Grain: one row per product.
+        source: context.products
+        primary_key:
+          - product_id
+        fields:
+          - name: product_id
+            business_name: Product Identifier
+            description: >-
+              Unique identifier for a product. Primary key for the products dataset.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+              - UNIQUE
+          
+          - name: name
+            business_name: Name
+            description: >-
+              Name or title of the product. Used for product identification and catalog display.
+            sql_type: VARCHAR(150)
+            constraints:
+              - NOT NULL
+          
+          - name: category
+            business_name: Category
+            description: >-
+              Product category used for merchandising and reporting. Used for product segmentation 
+              and category performance analysis. Example values: Beverages, Food, Household.
+            sql_type: VARCHAR(40)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: price
+            business_name: Price
+            description: >-
+              Standard unit price for the product. Represents the catalog or list price.
+            sql_type: NUMERIC(10,2)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: avg
+          
+          - name: origin
+            business_name: Origin
+            description: >-
+              Country or region of origin for the product. Used for sourcing analysis and product 
+              provenance tracking. May be NULL for some products.
+            sql_type: VARCHAR(80)
+            constraints: []
+            dimension:
+              is_categorical: true
+          
+          - name: is_organic
+            business_name: Is Organic
+            description: >-
+              Indicates whether the product is certified organic. Boolean flag used for product 
+              attribute filtering and organic product analysis. 1 = organic, 0 = not organic.
+            sql_type: BIT
+            constraints:
+              - NOT NULL
+              - DEFAULT
+            dimension:
+              is_categorical: true
+          
+          - name: supplier_id
+            business_name: Supplier Reference
+            description: >-
+              References the supplier that provides the product. Foreign key to suppliers.supplier_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+
+      - name: stores
+        business_name: Stores
+        description: >-
+          Contains store location and profile information. Each row represents one unique retail store 
+          location. Includes store identification, name, geographic location (city and state), opening 
+          date, and operational capacity. Grain: one row per store.
+        source: context.stores
+        primary_key:
+          - store_id
+        fields:
+          - name: store_id
+            business_name: Store Identifier
+            description: >-
+              Unique identifier for a store location. Primary key for the stores dataset.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+              - UNIQUE
+          
+          - name: name
+            business_name: Name
+            description: >-
+              Name of the store. Used for store identification and reporting.
+            sql_type: VARCHAR(120)
+            constraints:
+              - NOT NULL
+          
+          - name: city
+            business_name: City
+            description: >-
+              City where the store is located. Used for geographic analysis and regional reporting.
+            sql_type: VARCHAR(80)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: state
+            business_name: State
+            description: >-
+              State or region where the store is located. Used for geographic analysis and regional reporting.
+            sql_type: VARCHAR(80)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: open_date
+            business_name: Open Date
+            description: >-
+              Date when the store opened for business. Used for store age analysis and maturity tracking.
+            sql_type: DATE
+            constraints:
+              - NOT NULL
+            dimension:
+              is_time: true
+          
+          - name: capacity
+            business_name: Capacity
+            description: >-
+              Operational capacity of the store, typically measured as maximum occupancy or storage units. 
+              Used for capacity planning and operational analysis.
+            sql_type: INT
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: sum
+
+      - name: suppliers
+        business_name: Suppliers
+        description: >-
+          Contains supplier profile and performance information. Each row represents one unique supplier 
+          providing products to the retail operation. Includes supplier identification, name, country, 
+          certification credentials, and performance rating. Grain: one row per supplier.
+        source: context.suppliers
+        primary_key:
+          - supplier_id
+        fields:
+          - name: supplier_id
+            business_name: Supplier Identifier
+            description: >-
+              Unique identifier for a supplier. Primary key for the suppliers dataset.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+              - UNIQUE
+          
+          - name: name
+            business_name: Name
+            description: >-
+              Registered or trading name of the supplier. Used for supplier identification and reporting.
+            sql_type: VARCHAR(150)
+            constraints:
+              - NOT NULL
+          
+          - name: country
+            business_name: Country
+            description: >-
+              Country where the supplier is based or registered. Used for geographic sourcing analysis 
+              and supply chain tracking.
+            sql_type: VARCHAR(80)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: certification
+            business_name: Certification
+            description: >-
+              Key certification or standard held by the supplier, such as quality or sustainability 
+              credentials. Used for supplier qualification and compliance tracking. 
+              Example values: Fair Trade, ISO 9001, Organic Certified.
+            sql_type: VARCHAR(40)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: rating
+            business_name: Rating
+            description: >-
+              Performance or quality rating assigned to the supplier. Used for supplier performance 
+              evaluation and vendor management. Scale typically 0.0 to 5.0.
+            sql_type: NUMERIC(2,1)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: avg
+
+      - name: shipments
+        business_name: Shipments
+        description: >-
+          Contains shipment and logistics tracking information. Each row represents one unique shipment 
+          of products from a supplier to a store. Includes shipment identification, supplier reference, 
+          store reference, product reference, dispatch date, arrival date, status, and weight. 
+          Grain: one row per shipment.
+        source: context.shipments
+        primary_key:
+          - shipment_id
+        fields:
+          - name: shipment_id
+            business_name: Shipment Identifier
+            description: >-
+              Unique identifier for a shipment. Primary key for the shipments dataset.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+              - UNIQUE
+          
+          - name: supplier_id
+            business_name: Supplier Reference
+            description: >-
+              References the supplier responsible for the shipment. Foreign key to suppliers.supplier_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: store_id
+            business_name: Store Reference
+            description: >-
+              References the store receiving the shipment. Foreign key to stores.store_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: product_id
+            business_name: Product Reference
+            description: >-
+              References the product included in the shipment. Foreign key to products.product_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: dispatch_date
+            business_name: Dispatch Date
+            description: >-
+              Date the shipment left the supplier or warehouse. Used for supplier fulfillment timing 
+              and logistics analysis.
+            sql_type: DATE
+            constraints:
+              - NOT NULL
+            dimension:
+              is_time: true
+          
+          - name: arrival_date
+            business_name: Arrival Date
+            description: >-
+              Date the shipment arrived at the destination store. Used for delivery completion tracking 
+              and transit time calculation. May be NULL for in-transit shipments.
+            sql_type: DATE
+            constraints: []
+            dimension:
+              is_time: true
+          
+          - name: status
+            business_name: Status
+            description: >-
+              Indicates the current delivery status of the shipment. Used for logistics tracking and 
+              operational monitoring. Example values: In Transit, Delivered, Delayed.
+            sql_type: VARCHAR(20)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: weight
+            business_name: Weight
+            description: >-
+              Total weight of the shipment. Used for logistics planning and freight cost analysis.
+            sql_type: NUMERIC(10,2)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: sum
+
+    relationships:
+      - name: orders_to_customers
+        left_dataset: orders
+        right_dataset: customers
+        relationship_type: many_to_one
+        join:
+          left:
+            - customer_id
+          right:
+            - customer_id
+        join_type: many_to_one
+        resolution: >-
+          Each order is placed by exactly one customer. Multiple orders can be placed by the same customer. 
+          Join orders to customers using customer_id to analyze customer purchasing behavior, customer 
+          segmentation, and customer lifetime value.
+
+      - name: orders_to_stores
+        left_dataset: orders
+        right_dataset: stores
+        relationship_type: many_to_one
+        join:
+          left:
+            - store_id
+          right:
+            - store_id
+        join_type: many_to_one
+        resolution: >-
+          Each order is placed at or fulfilled by exactly one store. Multiple orders can occur at the same 
+          store. Join orders to stores using store_id to analyze store sales performance, geographic revenue 
+          distribution, and store operational metrics.
+
+      - name: orders_to_products
+        left_dataset: orders
+        right_dataset: products
+        relationship_type: many_to_one
+        join:
+          left:
+            - product_id
+          right:
+            - product_id
+        join_type: many_to_one
+        resolution: >-
+          Each order references one primary product. Multiple orders can reference the same product. 
+          Join orders to products using product_id to analyze product sales performance, category performance, 
+          and product popularity. Note: This represents the primary product for the order and may not capture 
+          all products in multi-item orders if such exist.
+
+      - name: products_to_suppliers
+        left_dataset: products
+        right_dataset: suppliers
+        relationship_type: many_to_one
+        join:
+          left:
+            - supplier_id
+          right:
+            - supplier_id
+        join_type: many_to_one
+        resolution: >-
+          Each product is provided by exactly one supplier. Multiple products can be provided by the same 
+          supplier. Join products to suppliers using supplier_id to analyze supplier product portfolio, 
+          supplier performance, and sourcing strategy.
+
+      - name: shipments_to_suppliers
+        left_dataset: shipments
+        right_dataset: suppliers
+        relationship_type: many_to_one
+        join:
+          left:
+            - supplier_id
+          right:
+            - supplier_id
+        join_type: many_to_one
+        resolution: >-
+          Each shipment originates from exactly one supplier. Multiple shipments can originate from the same 
+          supplier. Join shipments to suppliers using supplier_id to analyze supplier fulfillment performance, 
+          delivery reliability, and logistics efficiency.
+
+      - name: shipments_to_stores
+        left_dataset: shipments
+        right_dataset: stores
+        relationship_type: many_to_one
+        join:
+          left:
+            - store_id
+          right:
+            - store_id
+        join_type: many_to_one
+        resolution: >-
+          Each shipment is delivered to exactly one store. Multiple shipments can be delivered to the same 
+          store. Join shipments to stores using store_id to analyze store receiving operations, inventory 
+          replenishment patterns, and store logistics.
+
+      - name: shipments_to_products
+        left_dataset: shipments
+        right_dataset: products
+        relationship_type: many_to_one
+        join:
+          left:
+            - product_id
+          right:
+            - product_id
+        join_type: many_to_one
+        resolution: >-
+          Each shipment contains one product. Multiple shipments can contain the same product. Join shipments 
+          to products using product_id to analyze product logistics, product replenishment frequency, and 
+          product supply chain characteristics.
+
+    metrics:
+      - name: total_revenue
+        business_name: Total Revenue
+        description: >-
+          Total monetary value of all orders. Represents the sum of all order totals across the selected 
+          time period and filters. This is the primary revenue metric for sales analysis.
+        return_type: currency_usd
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(orders.total) AS total_revenue
+                FROM context.orders AS orders
+              columns_used:
+                - orders.total
+
+      - name: order_count
+        business_name: Order Count
+        description: >-
+          Total number of orders placed. Represents the count of distinct order records across the selected 
+          time period and filters. Used for order volume analysis and transaction frequency tracking.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(orders.order_id) AS order_count
+                FROM context.orders AS orders
+              columns_used:
+                - orders.order_id
+
+      - name: customer_count
+        business_name: Customer Count
+        description: >-
+          Total number of unique customers. Represents the count of distinct customer records. Used for 
+          customer base size analysis and market penetration tracking.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(DISTINCT customers.customer_id) AS customer_count
+                FROM context.customers AS customers
+              columns_used:
+                - customers.customer_id
+
+      - name: average_order_value
+        business_name: Average Order Value
+        description: >-
+          Average monetary value per order. Calculated as total revenue divided by order count. Represents 
+          the typical transaction size and is used for pricing strategy and customer value analysis.
+        return_type: currency_usd
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    CASE
+                        WHEN COUNT(orders.order_id) = 0 THEN 0
+                        ELSE SUM(orders.total) / COUNT(orders.order_id)
+                    END AS average_order_value
+                FROM context.orders AS orders
+              columns_used:
+                - orders.total
+                - orders.order_id
+
+      - name: revenue_per_customer
+        business_name: Revenue per Customer
+        description: >-
+          Average revenue generated per unique customer. Calculated as total revenue divided by distinct 
+          customer count. Used for customer value analysis and customer segmentation.
+        return_type: currency_usd
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    CASE
+                        WHEN COUNT(DISTINCT orders.customer_id) = 0 THEN 0
+                        ELSE SUM(orders.total) / COUNT(DISTINCT orders.customer_id)
+                    END AS revenue_per_customer
+                FROM context.orders AS orders
+              columns_used:
+                - orders.total
+                - orders.customer_id
+
+      - name: orders_per_customer
+        business_name: Orders per Customer
+        description: >-
+          Average number of orders placed per unique customer. Calculated as total order count divided by 
+          distinct customer count. Used for customer engagement and purchase frequency analysis.
+        return_type: decimal
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    CASE
+                        WHEN COUNT(DISTINCT orders.customer_id) = 0 THEN 0
+                        ELSE CAST(COUNT(orders.order_id) AS DECIMAL(10,2)) / COUNT(DISTINCT orders.customer_id)
+                    END AS orders_per_customer
+                FROM context.orders AS orders
+              columns_used:
+                - orders.order_id
+                - orders.customer_id
+
+      - name: product_count
+        business_name: Product Count
+        description: >-
+          Total number of unique products in the catalog. Represents the count of distinct product records. 
+          Used for catalog size analysis and product portfolio management.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(DISTINCT products.product_id) AS product_count
+                FROM context.products AS products
+              columns_used:
+                - products.product_id
+
+      - name: average_product_price
+        business_name: Average Product Price
+        description: >-
+          Average standard price across all products in the catalog. Represents the mean catalog price and 
+          is used for pricing strategy and product mix analysis.
+        return_type: currency_usd
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    AVG(products.price) AS average_product_price
+                FROM context.products AS products
+              columns_used:
+                - products.price
+
+      - name: store_count
+        business_name: Store Count
+        description: >-
+          Total number of store locations. Represents the count of distinct store records. Used for retail 
+          footprint analysis and geographic expansion tracking.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(DISTINCT stores.store_id) AS store_count
+                FROM context.stores AS stores
+              columns_used:
+                - stores.store_id
+
+      - name: total_store_capacity
+        business_name: Total Store Capacity
+        description: >-
+          Total operational capacity across all stores. Represents the sum of capacity units across all 
+          store locations. Used for capacity planning and operational resource analysis.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(stores.capacity) AS total_store_capacity
+                FROM context.stores AS stores
+              columns_used:
+                - stores.capacity
+
+      - name: supplier_count
+        business_name: Supplier Count
+        description: >-
+          Total number of suppliers. Represents the count of distinct supplier records. Used for supplier 
+          base analysis and supply chain diversification tracking.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(DISTINCT suppliers.supplier_id) AS supplier_count
+                FROM context.suppliers AS suppliers
+              columns_used:
+                - suppliers.supplier_id
+
+      - name: average_supplier_rating
+        business_name: Average Supplier Rating
+        description: >-
+          Average performance rating across all suppliers. Represents the mean supplier quality score and 
+          is used for supplier performance benchmarking and vendor management.
+        return_type: decimal
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    AVG(suppliers.rating) AS average_supplier_rating
+                FROM context.suppliers AS suppliers
+              columns_used:
+                - suppliers.rating
+
+      - name: shipment_count
+        business_name: Shipment Count
+        description: >-
+          Total number of shipments. Represents the count of distinct shipment records across the selected 
+          time period and filters. Used for logistics volume analysis and supply chain activity tracking.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(shipments.shipment_id) AS shipment_count
+                FROM context.shipments AS shipments
+              columns_used:
+                - shipments.shipment_id
+
+      - name: total_shipment_weight
+        business_name: Total Shipment Weight
+        description: >-
+          Total weight of all shipments. Represents the sum of shipment weights across the selected time 
+          period and filters. Used for logistics planning and freight cost analysis.
+        return_type: decimal
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(shipments.weight) AS total_shipment_weight
+                FROM context.shipments AS shipments
+              columns_used:
+                - shipments.weight
+
+      - name: average_shipment_weight
+        business_name: Average Shipment Weight
+        description: >-
+          Average weight per shipment. Represents the mean shipment weight and is used for logistics 
+          efficiency analysis and shipment size optimization.
+        return_type: decimal
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    AVG(shipments.weight) AS average_shipment_weight
+                FROM context.shipments AS shipments
+              columns_used:
+                - shipments.weight
+
+      - name: completed_order_count
+        business_name: Completed Order Count
+        description: >-
+          Total number of orders with completed status. Represents the count of successfully fulfilled 
+          orders and is used for fulfillment rate analysis and operational performance tracking.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(orders.order_id) AS completed_order_count
+                FROM context.orders AS orders
+                WHERE orders.status = 'Completed'
+              columns_used:
+                - orders.order_id
+                - orders.status
+
+      - name: completed_order_revenue
+        business_name: Completed Order Revenue
+        description: >-
+          Total revenue from orders with completed status. Represents the sum of order totals for successfully 
+          fulfilled orders and is used for realized revenue analysis.
+        return_type: currency_usd
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(orders.total) AS completed_order_revenue
+                FROM context.orders AS orders
+                WHERE orders.status = 'Completed'
+              columns_used:
+                - orders.total
+                - orders.status
+
+      - name: organic_product_count
+        business_name: Organic Product Count
+        description: >-
+          Total number of products certified as organic. Represents the count of products where is_organic 
+          flag is true. Used for organic product portfolio analysis and sustainability tracking.
+        return_type: integer
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(products.product_id) AS organic_product_count
+                FROM context.products AS products
+                WHERE products.is_organic = 1
+              columns_used:
+                - products.product_id
+                - products.is_organic
+
+      - name: revenue_by_loyalty_tier
+        business_name: Revenue by Loyalty Tier
+        description: >-
+          Total revenue grouped by customer loyalty tier. Shows revenue distribution across Gold, Silver, 
+          Bronze, and other loyalty program tiers. Used for loyalty program effectiveness analysis and 
+          customer segmentation strategy.
+        return_type: currency_usd
+        result_grain: one row per loyalty tier
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    customers.loyalty_tier,
+                    SUM(orders.total) AS revenue
+                FROM context.orders AS orders
+                INNER JOIN context.customers AS customers
+                    ON orders.customer_id = customers.customer_id
+                GROUP BY customers.loyalty_tier
+              columns_used:
+                - orders.total
+                - orders.customer_id
+                - customers.customer_id
+                - customers.loyalty_tier
+
+      - name: revenue_by_product_category
+        business_name: Revenue by Product Category
+        description: >-
+          Total revenue grouped by product category. Shows revenue distribution across Beverages, Food, 
+          Household, and other product categories. Used for category performance analysis and merchandising 
+          strategy.
+        return_type: currency_usd
+        result_grain: one row per product category
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    products.category,
+                    SUM(orders.total) AS revenue
+                FROM context.orders AS orders
+                INNER JOIN context.products AS products
+                    ON orders.product_id = products.product_id
+                GROUP BY products.category
+              columns_used:
+                - orders.total
+                - orders.product_id
+                - products.product_id
+                - products.category
+
+      - name: revenue_by_store
+        business_name: Revenue by Store
+        description: >-
+          Total revenue grouped by store location. Shows revenue distribution across all store locations. 
+          Used for store performance analysis and geographic revenue tracking.
+        return_type: currency_usd
+        result_grain: one row per store
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    stores.store_id,
+                    stores.name AS store_name,
+                    SUM(orders.total) AS revenue
+                FROM context.orders AS orders
+                INNER JOIN context.stores AS stores
+                    ON orders.store_id = stores.store_id
+                GROUP BY stores.store_id, stores.name
+              columns_used:
+                - orders.total
+                - orders.store_id
+                - stores.store_id
+                - stores.name
+
+      - name: revenue_by_payment_method
+        business_name: Revenue by Payment Method
+        description: >-
+          Total revenue grouped by payment method. Shows revenue distribution across Credit Card, Debit Card, 
+          Cash, and other payment methods. Used for payment preference analysis and payment strategy optimization.
+        return_type: currency_usd
+        result_grain: one row per payment method
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    orders.payment_method,
+                    SUM(orders.total) AS revenue
+                FROM context.orders AS orders
+                GROUP BY orders.payment_method
+              columns_used:
+                - orders.total
+                - orders.payment_method
+
+      - name: monthly_revenue
+        business_name: Monthly Revenue
+        description: >-
+          Total revenue aggregated by month. Shows revenue trends over time at monthly granularity. Used for 
+          time-series revenue analysis, seasonal pattern identification, and trend forecasting.
+        return_type: currency_usd
+        result_grain: one row per month
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    YEAR(orders.timestamp) AS year,
+                    MONTH(orders.timestamp) AS month,
+                    SUM(orders.total) AS revenue
+                FROM context.orders AS orders
+                GROUP BY YEAR(orders.timestamp), MONTH(orders.timestamp)
+                ORDER BY year, month
+              columns_used:
+                - orders.timestamp
+                - orders.total
+
+      - name: shipments_by_supplier
+        business_name: Shipments by Supplier
+        description: >-
+          Total number of shipments grouped by supplier. Shows shipment volume distribution across all 
+          suppliers. Used for supplier fulfillment activity analysis and logistics partner evaluation.
+        return_type: integer
+        result_grain: one row per supplier
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    suppliers.supplier_id,
+                    suppliers.name AS supplier_name,
+                    COUNT(shipments.shipment_id) AS shipment_count
+                FROM context.shipments AS shipments
+                INNER JOIN context.suppliers AS suppliers
+                    ON shipments.supplier_id = suppliers.supplier_id
+                GROUP BY suppliers.supplier_id, suppliers.name
+              columns_used:
+                - shipments.shipment_id
+                - shipments.supplier_id
+                - suppliers.supplier_id
+                - suppliers.name
+
+      - name: average_delivery_days
+        business_name: Average Delivery Days
+        description: >-
+          Average number of days between shipment dispatch and arrival. Calculated as the mean difference 
+          between arrival_date and dispatch_date for completed shipments. Used for logistics performance 
+          analysis and delivery time optimization. Excludes in-transit shipments where arrival_date is NULL.
+        return_type: decimal
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    AVG(DATEDIFF(DAY, shipments.dispatch_date, shipments.arrival_date)) AS average_delivery_days
+                FROM context.shipments AS shipments
+                WHERE shipments.arrival_date IS NOT NULL
+              columns_used:
+                - shipments.dispatch_date
+                - shipments.arrival_date
+
+      - name: products_by_supplier
+        business_name: Products by Supplier
+        description: >-
+          Total number of products grouped by supplier. Shows product portfolio distribution across all 
+          suppliers. Used for supplier product diversity analysis and sourcing strategy evaluation.
+        return_type: integer
+        result_grain: one row per supplier
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    suppliers.supplier_id,
+                    suppliers.name AS supplier_name,
+                    COUNT(products.product_id) AS product_count
+                FROM context.products AS products
+                INNER JOIN context.suppliers AS suppliers
+                    ON products.supplier_id = suppliers.supplier_id
+                GROUP BY suppliers.supplier_id, suppliers.name
+              columns_used:
+                - products.product_id
+                - products.supplier_id
+                - suppliers.supplier_id
+                - suppliers.name
