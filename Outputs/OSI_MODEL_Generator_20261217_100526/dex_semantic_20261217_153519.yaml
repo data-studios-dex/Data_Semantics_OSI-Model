@@ -1,0 +1,1406 @@
+version: "1.0"
+
+semantic_model:
+  - name: fourth_coffee_retail_analytics
+    description: >-
+      Semantic model for Fourth Coffee retail operations analytics.
+      This model supports analysis of customer orders, product sales, store performance,
+      supplier relationships, and inventory shipments across the Fourth Coffee retail chain.
+      The model enables revenue analysis, customer behavior analysis, product performance tracking,
+      store operations monitoring, and supply chain analytics.
+    
+    ai_context:
+      instructions: >-
+        # Fourth Coffee Retail Analytics Semantic Model
+        
+        ## Dataset Grain Reference
+        
+        - **customers**: One row per customer. Use for customer-level analysis.
+        - **orders**: One row per order transaction. Use for order-level revenue and transaction analysis.
+        - **order_items**: One row per order line item (order + product combination). Use for product-level sales analysis.
+        - **products**: One row per product. Use for product master data and product attributes.
+        - **stores**: One row per store location. Use for store-level analysis and geographic analysis.
+        - **suppliers**: One row per supplier. Use for supplier performance and sourcing analysis.
+        - **shipments**: One row per inbound shipment from supplier to store. Use for supply chain analysis.
+        - **shipment_items**: One row per shipment line item (shipment + product combination). Use for detailed shipment product analysis.
+        
+        ## Critical Grain Differences and Double-Counting Prevention
+        
+        ### Orders vs Order Items
+        
+        **CRITICAL**: The `orders` table contains one row per order, while `order_items` contains multiple rows per order (one per product).
+        
+        - **orders.total** represents the complete order amount and should NEVER be summed after joining to order_items.
+        - To calculate total revenue at the order level, use: `SUM(orders.total)` from the orders table directly.
+        - To calculate revenue at the product level, use: `SUM(order_items.quantity * order_items.unit_price)` from order_items.
+        - When analyzing by product, customer, or any dimension that requires order_items, always use order_items-level calculations.
+        - When analyzing order counts, order frequency, or order-level metrics, use the orders table directly.
+        
+        ### Shipments vs Shipment Items
+        
+        **CRITICAL**: The `shipments` table contains one row per shipment, while `shipment_items` contains multiple rows per shipment (one per product).
+        
+        - **shipments.weight** represents the total shipment weight and should NEVER be summed after joining to shipment_items.
+        - To calculate total shipment weight, use: `SUM(shipments.weight)` from the shipments table directly.
+        - To calculate product-level shipment quantities, use: `SUM(shipment_items.quantity)` from shipment_items.
+        - When analyzing by product in shipments, use shipment_items.
+        - When analyzing shipment-level metrics (weight, dispatch dates, arrival dates), use the shipments table directly.
+        
+        ## Relationship Guidance
+        
+        ### Customer to Orders (One-to-Many)
+        
+        Join: `orders.customer_id = customers.customer_id`
+        
+        Use this relationship to:
+        - Analyze orders by customer attributes (loyalty_tier, join_date)
+        - Calculate customer-level aggregations (orders per customer, revenue per customer)
+        - Segment orders by customer loyalty tier
+        
+        ### Orders to Order Items (One-to-Many)
+        
+        Join: `order_items.order_id = orders.order_id`
+        
+        Use this relationship to:
+        - Analyze product-level sales within orders
+        - Calculate line-item revenue
+        - Analyze product mix within orders
+        
+        **WARNING**: Do NOT sum orders.total after this join. Use order_items calculations instead.
+        
+        ### Order Items to Products (Many-to-One)
+        
+        Join: `order_items.product_id = products.product_id`
+        
+        Use this relationship to:
+        - Analyze sales by product attributes (category, origin, is_organic)
+        - Calculate product-level revenue and quantity sold
+        - Analyze product performance
+        
+        ### Orders to Stores (Many-to-One)
+        
+        Join: `orders.store_id = stores.store_id`
+        
+        Use this relationship to:
+        - Analyze sales by store location
+        - Analyze geographic sales patterns (city, state)
+        - Calculate store-level performance metrics
+        
+        ### Products to Suppliers (Many-to-One)
+        
+        Join: `products.supplier_id = suppliers.supplier_id`
+        
+        Use this relationship to:
+        - Analyze product sourcing
+        - Analyze sales by supplier country or certification
+        - Calculate supplier-level revenue contribution
+        
+        ### Shipments to Suppliers (Many-to-One)
+        
+        Join: `shipments.supplier_id = suppliers.supplier_id`
+        
+        Use this relationship to:
+        - Analyze inbound shipments by supplier
+        - Track supplier delivery performance
+        - Analyze shipment patterns by supplier country
+        
+        ### Shipments to Stores (Many-to-One)
+        
+        Join: `shipments.store_id = stores.store_id`
+        
+        Use this relationship to:
+        - Analyze inbound inventory by store location
+        - Track store replenishment patterns
+        - Analyze geographic shipment distribution
+        
+        ### Shipment Items to Shipments (Many-to-One)
+        
+        Join: `shipment_items.shipment_id = shipments.shipment_id`
+        
+        Use this relationship to:
+        - Analyze product-level shipment details
+        - Calculate product quantities received
+        
+        **WARNING**: Do NOT sum shipments.weight after this join. Use shipment-level queries instead.
+        
+        ### Shipment Items to Products (Many-to-One)
+        
+        Join: `shipment_items.product_id = products.product_id`
+        
+        Use this relationship to:
+        - Analyze inbound product quantities by product attributes
+        - Track product replenishment by category or supplier
+        
+        ## Time Dimension Guidance
+        
+        ### Order Analysis Time Fields
+        
+        - **orders.timestamp**: Use for order transaction time analysis. This is the primary date for sales and revenue analysis.
+        - Supports daily, monthly, quarterly, and yearly sales analysis.
+        - Use for time-series revenue metrics, period-over-period comparisons, and trend analysis.
+        
+        ### Customer Analysis Time Fields
+        
+        - **customers.join_date**: Use for customer acquisition analysis and cohort analysis.
+        - Analyze customer lifetime value by join date cohort.
+        - Track customer acquisition trends over time.
+        
+        ### Store Analysis Time Fields
+        
+        - **stores.open_date**: Use for store lifecycle analysis.
+        - Analyze store performance by store age.
+        - Track new store openings over time.
+        
+        ### Shipment Analysis Time Fields
+        
+        - **shipments.dispatch_date**: Use for shipment dispatch analysis and supplier performance.
+        - **shipments.arrival_date**: Use for shipment arrival analysis and delivery time calculation.
+        - Calculate delivery lead time: `arrival_date - dispatch_date`
+        - Track on-time delivery performance.
+        
+        ## Metric Selection Guidance
+        
+        ### Revenue Metrics
+        
+        - **Order-level revenue**: Use `SUM(orders.total)` from orders table.
+        - **Product-level revenue**: Use `SUM(order_items.quantity * order_items.unit_price)` from order_items table.
+        - Both should produce the same total revenue when aggregated across all orders, but use the appropriate grain for your analysis.
+        
+        ### Customer Metrics
+        
+        - **Customer count**: Use `COUNT(DISTINCT customers.customer_id)`.
+        - **Active customers**: Count distinct customers who have placed orders in the analysis period.
+        - **Customer lifetime spend**: Use `customers.total_spend` for historical lifetime value.
+        - **Revenue per customer**: Divide total revenue by customer count at the appropriate grain.
+        
+        ### Product Metrics
+        
+        - **Units sold**: Use `SUM(order_items.quantity)` from order_items.
+        - **Product revenue**: Use `SUM(order_items.quantity * order_items.unit_price)` from order_items.
+        - **Average selling price**: Use `SUM(order_items.quantity * order_items.unit_price) / NULLIF(SUM(order_items.quantity), 0)` for weighted average.
+        
+        ### Order Metrics
+        
+        - **Order count**: Use `COUNT(orders.order_id)` or `COUNT(DISTINCT orders.order_id)` when joining to order_items.
+        - **Average order value**: Use `SUM(orders.total) / NULLIF(COUNT(orders.order_id), 0)`.
+        
+        ### Shipment Metrics
+        
+        - **Shipment count**: Use `COUNT(shipments.shipment_id)`.
+        - **Total shipment weight**: Use `SUM(shipments.weight)` from shipments table only.
+        - **Units received**: Use `SUM(shipment_items.quantity)` from shipment_items.
+        - **Delivery lead time**: Calculate `arrival_date - dispatch_date` where arrival_date is not null.
+        
+        ## Query Restrictions and Important Notes
+        
+        ### PII Fields
+        
+        The following fields contain personally identifiable information and should be handled according to data privacy policies:
+        - customers.name
+        - customers.email
+        - customers.total_spend
+        - orders.payment_method
+        
+        ### Status Field Interpretation
+        
+        - **orders.status**: Indicates order fulfillment status (e.g., Completed, Pending, Cancelled).
+        - **shipments.status**: Indicates shipment delivery status (e.g., In Transit, Delivered, Delayed).
+        - Filter appropriately based on business question (e.g., only Completed orders for revenue analysis).
+        
+        ### NULL Handling
+        
+        - **shipments.arrival_date**: May be NULL for shipments not yet arrived. Handle appropriately in delivery time calculations.
+        - **products.origin**: May be NULL for some products.
+        
+        ### Boolean Fields
+        
+        - **products.is_organic**: BIT type (0 or 1). Use `products.is_organic = 1` to filter organic products.
+        
+        ### Aggregation Best Practices
+        
+        - Always use `NULLIF(denominator, 0)` when calculating ratios to avoid division by zero.
+        - Use `COUNT(DISTINCT ...)` when counting across joined tables to avoid duplicates.
+        - Be explicit about the grain of your aggregation to avoid double-counting.
+    
+    datasets:
+      - name: customers
+        business_name: Customers
+        description: >-
+          Customer master data containing one row per customer.
+          Includes customer identification, contact information, loyalty program details,
+          and lifetime spend tracking. This dataset represents the analytical grain of
+          individual customers and is used for customer segmentation, loyalty analysis,
+          and customer lifetime value calculations.
+        source: fourth_coffee.customers
+        primary_key:
+          - customer_id
+        fields:
+          - name: customer_id
+            business_name: Customer Identifier
+            description: >-
+              Unique identifier for a customer. Primary key for the customers table.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: name
+            business_name: Customer Name
+            description: >-
+              Full name of the customer. Contains personally identifiable information (PII).
+            sql_type: VARCHAR(120)
+            constraints:
+              - NOT NULL
+          
+          - name: email
+            business_name: Email Address
+            description: >-
+              Contact email address of the customer. Contains personally identifiable information (PII).
+              Must be unique across all customers.
+            sql_type: VARCHAR(255)
+            constraints:
+              - NOT NULL
+              - UNIQUE
+          
+          - name: loyalty_tier
+            business_name: Loyalty Tier
+            description: >-
+              Loyalty program tier assigned to the customer (e.g., Gold, Silver, Bronze).
+              Used for customer segmentation and targeted marketing analysis.
+            sql_type: VARCHAR(20)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: join_date
+            business_name: Join Date
+            description: >-
+              Date the customer joined the loyalty program.
+              Used for customer acquisition analysis, cohort analysis, and customer tenure calculations.
+            sql_type: DATE
+            constraints:
+              - NOT NULL
+            dimension:
+              is_time: true
+          
+          - name: total_spend
+            business_name: Total Lifetime Spend
+            description: >-
+              Lifetime spend amount for the customer across all historical orders.
+              Represents cumulative revenue from this customer. Contains sensitive financial information (PII).
+            sql_type: NUMERIC(12,2)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: SUM
+      
+      - name: orders
+        business_name: Orders
+        description: >-
+          Order transaction data containing one row per customer order.
+          Represents completed and in-progress orders placed by customers at store locations.
+          This dataset represents the analytical grain of individual order transactions
+          and is used for order-level revenue analysis, transaction analysis, and order fulfillment tracking.
+          IMPORTANT: The total field represents the complete order amount and should not be summed
+          after joining to order_items to avoid double-counting.
+        source: fourth_coffee.orders
+        primary_key:
+          - order_id
+        fields:
+          - name: order_id
+            business_name: Order Identifier
+            description: >-
+              Unique identifier for a customer order. Primary key for the orders table.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: customer_id
+            business_name: Customer Identifier
+            description: >-
+              References the related customer who placed the order.
+              Foreign key to customers.customer_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: store_id
+            business_name: Store Identifier
+            description: >-
+              References the store where the order was processed.
+              Foreign key to stores.store_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: timestamp
+            business_name: Order Timestamp
+            description: >-
+              Date and time when the order was placed.
+              Primary time dimension for sales and revenue analysis.
+              Use this field for time-series analysis, trend analysis, and period comparisons.
+            sql_type: DATETIME2(0)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_time: true
+          
+          - name: total
+            business_name: Order Total Amount
+            description: >-
+              Total monetary amount of the order including all line items.
+              This is an order-level measure and should not be summed after joining to order_items.
+            sql_type: NUMERIC(12,2)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: SUM
+          
+          - name: status
+            business_name: Order Status
+            description: >-
+              Indicates the current status of the order (e.g., Completed, Pending, Cancelled).
+              Use for filtering orders by fulfillment state.
+            sql_type: VARCHAR(20)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: payment_method
+            business_name: Payment Method
+            description: >-
+              Payment method used to pay for the order (e.g., Credit Card, Cash, Mobile Payment).
+              Contains sensitive payment information (PII). Use for payment method analysis.
+            sql_type: VARCHAR(20)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+      
+      - name: order_items
+        business_name: Order Line Items
+        description: >-
+          Order line item data containing one row per order line item (order + product combination).
+          Represents the detailed product-level breakdown of each order.
+          This dataset represents the analytical grain of individual order line items
+          and is used for product-level sales analysis, product mix analysis, and detailed revenue attribution.
+          Use this dataset when analyzing sales by product, category, or any product attribute.
+        source: fourth_coffee.order_items
+        primary_key:
+          - order_id
+          - product_id
+        fields:
+          - name: order_id
+            business_name: Order Identifier
+            description: >-
+              References the related order record.
+              Foreign key to orders.order_id. Part of composite primary key.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: product_id
+            business_name: Product Identifier
+            description: >-
+              References the related product record.
+              Foreign key to products.product_id. Part of composite primary key.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: quantity
+            business_name: Quantity Ordered
+            description: >-
+              Number of units of the product in the order line.
+              Use for calculating units sold and product-level revenue.
+            sql_type: INT
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: SUM
+          
+          - name: unit_price
+            business_name: Unit Sale Price
+            description: >-
+              Unit sale price of the product at the time of the order.
+              Represents the actual selling price which may differ from the product catalog price.
+              Multiply by quantity to calculate line-item revenue.
+            sql_type: NUMERIC(10,2)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: AVG
+      
+      - name: products
+        business_name: Products
+        description: >-
+          Product master data containing one row per product.
+          Includes product identification, categorization, pricing, sourcing information,
+          and product attributes. This dataset represents the analytical grain of
+          individual products and is used for product performance analysis, category analysis,
+          and sourcing analysis.
+        source: fourth_coffee.products
+        primary_key:
+          - product_id
+        fields:
+          - name: product_id
+            business_name: Product Identifier
+            description: >-
+              Unique identifier for a product. Primary key for the products table.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: name
+            business_name: Product Name
+            description: >-
+              Name of the product.
+            sql_type: VARCHAR(150)
+            constraints:
+              - NOT NULL
+          
+          - name: category
+            business_name: Product Category
+            description: >-
+              Product category classification (e.g., Beverage, Food, Merchandise).
+              Use for product category analysis and category performance tracking.
+            sql_type: VARCHAR(40)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: price
+            business_name: Product Catalog Price
+            description: >-
+              Unit price of the product in the product catalog.
+              This is the standard catalog price and may differ from actual selling price in orders.
+            sql_type: NUMERIC(10,2)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: AVG
+          
+          - name: origin
+            business_name: Product Origin Country
+            description: >-
+              Country of origin of the coffee beans or product.
+              Use for origin-based analysis and sourcing geography analysis. May be NULL for some products.
+            sql_type: VARCHAR(80)
+            dimension:
+              is_categorical: true
+          
+          - name: is_organic
+            business_name: Is Organic Product
+            description: >-
+              Indicates whether the product is certified organic.
+              BIT type: 1 = organic, 0 = not organic.
+              Use for organic product analysis and sustainability reporting.
+            sql_type: BIT
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: supplier_id
+            business_name: Supplier Identifier
+            description: >-
+              References the supplier that provides the product.
+              Foreign key to suppliers.supplier_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+      
+      - name: stores
+        business_name: Stores
+        description: >-
+          Store location master data containing one row per store.
+          Includes store identification, geographic location, opening date, and capacity information.
+          This dataset represents the analytical grain of individual store locations
+          and is used for store performance analysis, geographic analysis, and store operations tracking.
+        source: fourth_coffee.stores
+        primary_key:
+          - store_id
+        fields:
+          - name: store_id
+            business_name: Store Identifier
+            description: >-
+              Unique identifier for a store. Primary key for the stores table.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: name
+            business_name: Store Name
+            description: >-
+              Name of the store location.
+            sql_type: VARCHAR(120)
+            constraints:
+              - NOT NULL
+          
+          - name: city
+            business_name: Store City
+            description: >-
+              City where the store is located.
+              Use for city-level geographic analysis.
+            sql_type: VARCHAR(80)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: state
+            business_name: Store State
+            description: >-
+              State or province where the store is located.
+              Use for state-level geographic analysis.
+            sql_type: VARCHAR(80)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: open_date
+            business_name: Store Opening Date
+            description: >-
+              Date the store location opened.
+              Use for store lifecycle analysis and store age calculations.
+            sql_type: DATE
+            constraints:
+              - NOT NULL
+            dimension:
+              is_time: true
+          
+          - name: capacity
+            business_name: Store Seating Capacity
+            description: >-
+              Seating capacity of the store.
+              Use for store size analysis and capacity utilization calculations.
+            sql_type: INT
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: SUM
+      
+      - name: suppliers
+        business_name: Suppliers
+        description: >-
+          Supplier master data containing one row per supplier.
+          Includes supplier identification, geographic location, certification information,
+          and quality ratings. This dataset represents the analytical grain of
+          individual suppliers and is used for supplier performance analysis, sourcing analysis,
+          and supplier quality tracking.
+        source: fourth_coffee.suppliers
+        primary_key:
+          - supplier_id
+        fields:
+          - name: supplier_id
+            business_name: Supplier Identifier
+            description: >-
+              Unique identifier for a supplier. Primary key for the suppliers table.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: name
+            business_name: Supplier Name
+            description: >-
+              Name of the supplier company.
+            sql_type: VARCHAR(150)
+            constraints:
+              - NOT NULL
+          
+          - name: country
+            business_name: Supplier Country
+            description: >-
+              Country where the supplier operates.
+              Use for supplier geographic analysis and sourcing country analysis.
+            sql_type: VARCHAR(80)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: certification
+            business_name: Supplier Certification
+            description: >-
+              Sustainability or quality certification held by the supplier (e.g., Fair Trade, Organic, Rainforest Alliance).
+              Use for sustainability analysis and certified sourcing tracking.
+            sql_type: VARCHAR(40)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: rating
+            business_name: Supplier Quality Rating
+            description: >-
+              Quality rating score for the supplier (typically 0.0 to 5.0).
+              Use for supplier quality analysis and supplier performance tracking.
+            sql_type: NUMERIC(2,1)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: AVG
+      
+      - name: shipments
+        business_name: Shipments
+        description: >-
+          Inbound shipment data containing one row per shipment from supplier to store.
+          Represents inventory replenishment shipments and includes dispatch dates, arrival dates,
+          status tracking, and total shipment weight. This dataset represents the analytical grain
+          of individual shipments and is used for supply chain analysis, delivery performance tracking,
+          and inventory replenishment analysis.
+          IMPORTANT: The weight field represents the total shipment weight and should not be summed
+          after joining to shipment_items to avoid double-counting.
+        source: fourth_coffee.shipments
+        primary_key:
+          - shipment_id
+        fields:
+          - name: shipment_id
+            business_name: Shipment Identifier
+            description: >-
+              Unique identifier for a shipment. Primary key for the shipments table.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: supplier_id
+            business_name: Supplier Identifier
+            description: >-
+              References the supplier that sent the shipment.
+              Foreign key to suppliers.supplier_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: store_id
+            business_name: Store Identifier
+            description: >-
+              References the store that received the shipment.
+              Foreign key to stores.store_id.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: dispatch_date
+            business_name: Shipment Dispatch Date
+            description: >-
+              Date the shipment was dispatched from the supplier.
+              Use for shipment dispatch analysis and supplier performance tracking.
+            sql_type: DATE
+            constraints:
+              - NOT NULL
+            dimension:
+              is_time: true
+          
+          - name: arrival_date
+            business_name: Shipment Arrival Date
+            description: >-
+              Date the shipment arrived at the store.
+              May be NULL for shipments not yet arrived. Use for delivery time analysis and on-time delivery tracking.
+            sql_type: DATE
+            dimension:
+              is_time: true
+          
+          - name: status
+            business_name: Shipment Status
+            description: >-
+              Indicates the current status of the shipment (e.g., In Transit, Delivered, Delayed).
+              Use for filtering shipments by delivery state and tracking shipment progress.
+            sql_type: VARCHAR(20)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: weight
+            business_name: Total Shipment Weight
+            description: >-
+              Total weight of the shipment.
+              This is a shipment-level measure and should not be summed after joining to shipment_items.
+            sql_type: NUMERIC(10,2)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: SUM
+      
+      - name: shipment_items
+        business_name: Shipment Line Items
+        description: >-
+          Shipment line item data containing one row per shipment line item (shipment + product combination).
+          Represents the detailed product-level breakdown of each inbound shipment.
+          This dataset represents the analytical grain of individual shipment line items
+          and is used for product-level shipment analysis, inventory replenishment tracking by product,
+          and detailed supply chain analysis.
+        source: fourth_coffee.shipment_items
+        primary_key:
+          - shipment_id
+          - product_id
+        fields:
+          - name: shipment_id
+            business_name: Shipment Identifier
+            description: >-
+              References the shipment associated with the items.
+              Foreign key to shipments.shipment_id. Part of composite primary key.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: product_id
+            business_name: Product Identifier
+            description: >-
+              References the product included in the shipment.
+              Foreign key to products.product_id. Part of composite primary key.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: quantity
+            business_name: Quantity Shipped
+            description: >-
+              Number of units of the product in the shipment.
+              Use for calculating units received and product-level inventory replenishment.
+            sql_type: INT
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: SUM
+    
+    relationships:
+      - name: orders_to_customers
+        left_dataset: orders
+        right_dataset: customers
+        relationship_type: many_to_one
+        join:
+          left:
+            - customer_id
+          right:
+            - customer_id
+        join_type: many_to_one
+        resolution: >-
+          Each order is placed by exactly one customer. Multiple orders can be placed by the same customer.
+          Join orders to customers to analyze orders by customer attributes such as loyalty_tier or join_date.
+          Use this relationship for customer segmentation analysis and customer behavior analysis.
+      
+      - name: orders_to_stores
+        left_dataset: orders
+        right_dataset: stores
+        relationship_type: many_to_one
+        join:
+          left:
+            - store_id
+          right:
+            - store_id
+        join_type: many_to_one
+        resolution: >-
+          Each order is processed at exactly one store location. Multiple orders can be processed at the same store.
+          Join orders to stores to analyze orders by store location, city, or state.
+          Use this relationship for geographic sales analysis and store performance analysis.
+      
+      - name: order_items_to_orders
+        left_dataset: order_items
+        right_dataset: orders
+        relationship_type: many_to_one
+        join:
+          left:
+            - order_id
+          right:
+            - order_id
+        join_type: many_to_one
+        resolution: >-
+          Each order line item belongs to exactly one order. Each order contains one or more line items.
+          Join order_items to orders to access order-level attributes such as timestamp, customer_id, store_id, or status.
+          CRITICAL: Do not sum orders.total after this join. The orders.total field will be duplicated for each line item.
+          For product-level revenue analysis, always calculate from order_items: quantity * unit_price.
+      
+      - name: order_items_to_products
+        left_dataset: order_items
+        right_dataset: products
+        relationship_type: many_to_one
+        join:
+          left:
+            - product_id
+          right:
+            - product_id
+        join_type: many_to_one
+        resolution: >-
+          Each order line item references exactly one product. The same product can appear in multiple order line items.
+          Join order_items to products to analyze sales by product attributes such as category, origin, or is_organic.
+          Use this relationship for product performance analysis and category analysis.
+      
+      - name: products_to_suppliers
+        left_dataset: products
+        right_dataset: suppliers
+        relationship_type: many_to_one
+        join:
+          left:
+            - supplier_id
+          right:
+            - supplier_id
+        join_type: many_to_one
+        resolution: >-
+          Each product is supplied by exactly one supplier. The same supplier can provide multiple products.
+          Join products to suppliers to analyze products by supplier attributes such as country, certification, or rating.
+          Use this relationship for sourcing analysis and supplier performance analysis.
+      
+      - name: shipments_to_suppliers
+        left_dataset: shipments
+        right_dataset: suppliers
+        relationship_type: many_to_one
+        join:
+          left:
+            - supplier_id
+          right:
+            - supplier_id
+        join_type: many_to_one
+        resolution: >-
+          Each shipment originates from exactly one supplier. The same supplier can send multiple shipments.
+          Join shipments to suppliers to analyze shipments by supplier attributes such as country, certification, or rating.
+          Use this relationship for supplier delivery performance analysis and supply chain analysis.
+      
+      - name: shipments_to_stores
+        left_dataset: shipments
+        right_dataset: stores
+        relationship_type: many_to_one
+        join:
+          left:
+            - store_id
+          right:
+            - store_id
+        join_type: many_to_one
+        resolution: >-
+          Each shipment is delivered to exactly one store. The same store can receive multiple shipments.
+          Join shipments to stores to analyze shipments by store location, city, or state.
+          Use this relationship for store replenishment analysis and geographic inventory distribution analysis.
+      
+      - name: shipment_items_to_shipments
+        left_dataset: shipment_items
+        right_dataset: shipments
+        relationship_type: many_to_one
+        join:
+          left:
+            - shipment_id
+          right:
+            - shipment_id
+        join_type: many_to_one
+        resolution: >-
+          Each shipment line item belongs to exactly one shipment. Each shipment contains one or more line items.
+          Join shipment_items to shipments to access shipment-level attributes such as dispatch_date, arrival_date, supplier_id, store_id, or status.
+          CRITICAL: Do not sum shipments.weight after this join. The shipments.weight field will be duplicated for each line item.
+          For product-level shipment quantity analysis, always use shipment_items.quantity.
+      
+      - name: shipment_items_to_products
+        left_dataset: shipment_items
+        right_dataset: products
+        relationship_type: many_to_one
+        join:
+          left:
+            - product_id
+          right:
+            - product_id
+        join_type: many_to_one
+        resolution: >-
+          Each shipment line item references exactly one product. The same product can appear in multiple shipment line items.
+          Join shipment_items to products to analyze inbound shipments by product attributes such as category, origin, or is_organic.
+          Use this relationship for product replenishment analysis and inventory tracking by product category.
+    
+    metrics:
+      - name: total_revenue
+        business_name: Total Revenue
+        description: >-
+          Total revenue from all orders. Calculated as the sum of order totals.
+          This metric aggregates revenue at the order level and represents the complete
+          revenue across all customer orders.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(orders.total) AS total_revenue
+                FROM fourth_coffee.orders AS orders
+                WHERE orders.status = 'Completed'
+              columns_used:
+                - orders.total
+                - orders.status
+      
+      - name: total_orders
+        business_name: Total Order Count
+        description: >-
+          Total number of orders placed. Counts distinct order records.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(orders.order_id) AS total_orders
+                FROM fourth_coffee.orders AS orders
+              columns_used:
+                - orders.order_id
+      
+      - name: total_customers
+        business_name: Total Customer Count
+        description: >-
+          Total number of unique customers in the customer base.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(customers.customer_id) AS total_customers
+                FROM fourth_coffee.customers AS customers
+              columns_used:
+                - customers.customer_id
+      
+      - name: active_customers
+        business_name: Active Customer Count
+        description: >-
+          Number of unique customers who have placed at least one order.
+          Counts distinct customers from the orders table.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(DISTINCT orders.customer_id) AS active_customers
+                FROM fourth_coffee.orders AS orders
+              columns_used:
+                - orders.customer_id
+      
+      - name: average_order_value
+        business_name: Average Order Value
+        description: >-
+          Average monetary value per order. Calculated as total revenue divided by total order count.
+          Uses safe division to handle zero orders.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    CASE
+                        WHEN COUNT(orders.order_id) = 0 THEN 0
+                        ELSE SUM(orders.total) / CAST(COUNT(orders.order_id) AS NUMERIC)
+                    END AS average_order_value
+                FROM fourth_coffee.orders AS orders
+                WHERE orders.status = 'Completed'
+              columns_used:
+                - orders.order_id
+                - orders.total
+                - orders.status
+      
+      - name: units_sold
+        business_name: Total Units Sold
+        description: >-
+          Total number of product units sold across all order line items.
+          Calculated as the sum of quantities from order_items.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(order_items.quantity) AS units_sold
+                FROM fourth_coffee.order_items AS order_items
+                INNER JOIN fourth_coffee.orders AS orders
+                    ON order_items.order_id = orders.order_id
+                WHERE orders.status = 'Completed'
+              columns_used:
+                - order_items.quantity
+                - order_items.order_id
+                - orders.order_id
+                - orders.status
+      
+      - name: product_level_revenue
+        business_name: Product-Level Revenue
+        description: >-
+          Total revenue calculated at the product line item level.
+          Calculated as sum of (quantity * unit_price) from order_items.
+          This metric should match total_revenue when aggregated across all orders.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(order_items.quantity * order_items.unit_price) AS product_level_revenue
+                FROM fourth_coffee.order_items AS order_items
+                INNER JOIN fourth_coffee.orders AS orders
+                    ON order_items.order_id = orders.order_id
+                WHERE orders.status = 'Completed'
+              columns_used:
+                - order_items.quantity
+                - order_items.unit_price
+                - order_items.order_id
+                - orders.order_id
+                - orders.status
+      
+      - name: average_selling_price
+        business_name: Average Selling Price
+        description: >-
+          Weighted average selling price per unit across all order line items.
+          Calculated as total product-level revenue divided by total units sold.
+          Uses safe division to handle zero units.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    CASE
+                        WHEN SUM(order_items.quantity) = 0 THEN 0
+                        ELSE SUM(order_items.quantity * order_items.unit_price) / CAST(SUM(order_items.quantity) AS NUMERIC)
+                    END AS average_selling_price
+                FROM fourth_coffee.order_items AS order_items
+                INNER JOIN fourth_coffee.orders AS orders
+                    ON order_items.order_id = orders.order_id
+                WHERE orders.status = 'Completed'
+              columns_used:
+                - order_items.quantity
+                - order_items.unit_price
+                - order_items.order_id
+                - orders.order_id
+                - orders.status
+      
+      - name: revenue_per_customer
+        business_name: Revenue per Customer
+        description: >-
+          Average revenue per active customer. Calculated as total revenue divided by active customer count.
+          Uses safe division to handle zero customers.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    CASE
+                        WHEN COUNT(DISTINCT orders.customer_id) = 0 THEN 0
+                        ELSE SUM(orders.total) / CAST(COUNT(DISTINCT orders.customer_id) AS NUMERIC)
+                    END AS revenue_per_customer
+                FROM fourth_coffee.orders AS orders
+                WHERE orders.status = 'Completed'
+              columns_used:
+                - orders.total
+                - orders.customer_id
+                - orders.status
+      
+      - name: orders_per_customer
+        business_name: Orders per Customer
+        description: >-
+          Average number of orders per active customer. Calculated as total order count divided by active customer count.
+          Uses safe division to handle zero customers.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    CASE
+                        WHEN COUNT(DISTINCT orders.customer_id) = 0 THEN 0
+                        ELSE CAST(COUNT(orders.order_id) AS NUMERIC) / CAST(COUNT(DISTINCT orders.customer_id) AS NUMERIC)
+                    END AS orders_per_customer
+                FROM fourth_coffee.orders AS orders
+              columns_used:
+                - orders.order_id
+                - orders.customer_id
+      
+      - name: total_shipments
+        business_name: Total Shipment Count
+        description: >-
+          Total number of inbound shipments from suppliers to stores.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(shipments.shipment_id) AS total_shipments
+                FROM fourth_coffee.shipments AS shipments
+              columns_used:
+                - shipments.shipment_id
+      
+      - name: total_shipment_weight
+        business_name: Total Shipment Weight
+        description: >-
+          Total weight of all shipments. Calculated as sum of shipment weights.
+          This metric aggregates at the shipment level and should not be calculated after joining to shipment_items.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(shipments.weight) AS total_shipment_weight
+                FROM fourth_coffee.shipments AS shipments
+              columns_used:
+                - shipments.weight
+      
+      - name: units_received
+        business_name: Total Units Received
+        description: >-
+          Total number of product units received across all shipment line items.
+          Calculated as the sum of quantities from shipment_items.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(shipment_items.quantity) AS units_received
+                FROM fourth_coffee.shipment_items AS shipment_items
+              columns_used:
+                - shipment_items.quantity
+      
+      - name: average_delivery_days
+        business_name: Average Delivery Lead Time (Days)
+        description: >-
+          Average number of days between shipment dispatch and arrival.
+          Calculated as the average difference between arrival_date and dispatch_date.
+          Only includes shipments where arrival_date is not NULL.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    AVG(CAST(DATEDIFF(day, shipments.dispatch_date, shipments.arrival_date) AS NUMERIC)) AS average_delivery_days
+                FROM fourth_coffee.shipments AS shipments
+                WHERE shipments.arrival_date IS NOT NULL
+              columns_used:
+                - shipments.dispatch_date
+                - shipments.arrival_date
+      
+      - name: delivered_shipments
+        business_name: Delivered Shipment Count
+        description: >-
+          Number of shipments with status 'Delivered'.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(shipments.shipment_id) AS delivered_shipments
+                FROM fourth_coffee.shipments AS shipments
+                WHERE shipments.status = 'Delivered'
+              columns_used:
+                - shipments.shipment_id
+                - shipments.status
+      
+      - name: monthly_revenue
+        business_name: Monthly Revenue
+        description: >-
+          Total revenue aggregated by month. Calculated as sum of order totals grouped by month.
+          Uses order timestamp for time grouping.
+        return_type: NUMERIC
+        result_grain: one row per month
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    YEAR(orders.timestamp) AS order_year,
+                    MONTH(orders.timestamp) AS order_month,
+                    SUM(orders.total) AS monthly_revenue
+                FROM fourth_coffee.orders AS orders
+                WHERE orders.status = 'Completed'
+                GROUP BY YEAR(orders.timestamp), MONTH(orders.timestamp)
+                ORDER BY order_year, order_month
+              columns_used:
+                - orders.timestamp
+                - orders.total
+                - orders.status
+      
+      - name: revenue_by_product_category
+        business_name: Revenue by Product Category
+        description: >-
+          Total revenue aggregated by product category. Calculated at the order line item level
+          and grouped by product category.
+        return_type: NUMERIC
+        result_grain: one row per product category
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    products.category,
+                    SUM(order_items.quantity * order_items.unit_price) AS revenue
+                FROM fourth_coffee.order_items AS order_items
+                INNER JOIN fourth_coffee.orders AS orders
+                    ON order_items.order_id = orders.order_id
+                INNER JOIN fourth_coffee.products AS products
+                    ON order_items.product_id = products.product_id
+                WHERE orders.status = 'Completed'
+                GROUP BY products.category
+                ORDER BY revenue DESC
+              columns_used:
+                - order_items.quantity
+                - order_items.unit_price
+                - order_items.order_id
+                - order_items.product_id
+                - orders.order_id
+                - orders.status
+                - products.product_id
+                - products.category
+      
+      - name: revenue_by_store
+        business_name: Revenue by Store
+        description: >-
+          Total revenue aggregated by store location. Calculated as sum of order totals grouped by store.
+        return_type: NUMERIC
+        result_grain: one row per store
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    stores.store_id,
+                    stores.name AS store_name,
+                    stores.city,
+                    stores.state,
+                    SUM(orders.total) AS revenue
+                FROM fourth_coffee.orders AS orders
+                INNER JOIN fourth_coffee.stores AS stores
+                    ON orders.store_id = stores.store_id
+                WHERE orders.status = 'Completed'
+                GROUP BY stores.store_id, stores.name, stores.city, stores.state
+                ORDER BY revenue DESC
+              columns_used:
+                - orders.total
+                - orders.store_id
+                - orders.status
+                - stores.store_id
+                - stores.name
+                - stores.city
+                - stores.state
+      
+      - name: revenue_by_loyalty_tier
+        business_name: Revenue by Customer Loyalty Tier
+        description: >-
+          Total revenue aggregated by customer loyalty tier. Calculated as sum of order totals grouped by loyalty tier.
+        return_type: NUMERIC
+        result_grain: one row per loyalty tier
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    customers.loyalty_tier,
+                    SUM(orders.total) AS revenue
+                FROM fourth_coffee.orders AS orders
+                INNER JOIN fourth_coffee.customers AS customers
+                    ON orders.customer_id = customers.customer_id
+                WHERE orders.status = 'Completed'
+                GROUP BY customers.loyalty_tier
+                ORDER BY revenue DESC
+              columns_used:
+                - orders.total
+                - orders.customer_id
+                - orders.status
+                - customers.customer_id
+                - customers.loyalty_tier
+      
+      - name: organic_product_revenue
+        business_name: Organic Product Revenue
+        description: >-
+          Total revenue from organic products. Calculated at the order line item level
+          and filtered to organic products only (is_organic = 1).
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(order_items.quantity * order_items.unit_price) AS organic_product_revenue
+                FROM fourth_coffee.order_items AS order_items
+                INNER JOIN fourth_coffee.orders AS orders
+                    ON order_items.order_id = orders.order_id
+                INNER JOIN fourth_coffee.products AS products
+                    ON order_items.product_id = products.product_id
+                WHERE orders.status = 'Completed'
+                    AND products.is_organic = 1
+              columns_used:
+                - order_items.quantity
+                - order_items.unit_price
+                - order_items.order_id
+                - order_items.product_id
+                - orders.order_id
+                - orders.status
+                - products.product_id
+                - products.is_organic
+      
+      - name: revenue_by_supplier_country
+        business_name: Revenue by Supplier Country
+        description: >-
+          Total revenue aggregated by supplier country. Calculated at the order line item level
+          and grouped by the country of the product supplier.
+        return_type: NUMERIC
+        result_grain: one row per supplier country
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    suppliers.country,
+                    SUM(order_items.quantity * order_items.unit_price) AS revenue
+                FROM fourth_coffee.order_items AS order_items
+                INNER JOIN fourth_coffee.orders AS orders
+                    ON order_items.order_id = orders.order_id
+                INNER JOIN fourth_coffee.products AS products
+                    ON order_items.product_id = products.product_id
+                INNER JOIN fourth_coffee.suppliers AS suppliers
+                    ON products.supplier_id = suppliers.supplier_id
+                WHERE orders.status = 'Completed'
+                GROUP BY suppliers.country
+                ORDER BY revenue DESC
+              columns_used:
+                - order_items.quantity
+                - order_items.unit_price
+                - order_items.order_id
+                - order_items.product_id
+                - orders.order_id
+                - orders.status
+                - products.product_id
+                - products.supplier_id
+                - suppliers.supplier_id
+                - suppliers.country
