@@ -1,0 +1,1076 @@
+version: "1.0"
+
+semantic_model:
+  - name: fourth_coffee_retail_semantic_model
+    description: >-
+      Semantic model for Fourth Coffee retail operations, covering customers, products, suppliers, 
+      stores, shipments, and order items. This model supports analytical queries for customer behavior, 
+      product performance, supplier management, store operations, and shipment tracking.
+    
+    ai_context:
+      instructions: >-
+        This semantic model represents Fourth Coffee's retail business data.
+        
+        
+        DATASET GRAIN:
+        
+        - customers: One row per customer. Use customer_id as the unique identifier.
+        
+        - products: One row per product. Use product_id as the unique identifier.
+        
+        - suppliers: One row per supplier. Use supplier_id as the unique identifier.
+        
+        - stores: One row per store. Use store_id as the unique identifier.
+        
+        - order_items: One row per order item. Composite primary key (order_id, product_id). 
+          Note: The orders table is not documented in the glossary, so order-level aggregations 
+          cannot be performed without risk of duplication.
+        
+        - shipments: One row per shipment. Use shipment_id as the unique identifier.
+        
+        - shipment_items: One row per shipment item. Composite primary key (shipment_id, product_id).
+        
+        
+        RELATIONSHIP GUIDANCE:
+        
+        - order_items connects to products via product_id (many-to-one).
+        
+        - products connects to suppliers via supplier_id (many-to-one).
+        
+        - shipment_items connects to shipments via shipment_id (many-to-one).
+        
+        - shipment_items connects to products via product_id (many-to-one).
+        
+        - shipments connects to suppliers via supplier_id (many-to-one).
+        
+        - shipments connects to stores via store_id (many-to-one).
+        
+        
+        DOUBLE-COUNTING PREVENTION:
+        
+        - When analyzing order items, use order_items.quantity and order_items.unit_price at the 
+          order item grain. Do not aggregate order-level totals without the orders table.
+        
+        - When analyzing shipment items, use shipment_items.quantity at the shipment item grain.
+        
+        - When analyzing shipments, use shipments.weight at the shipment grain.
+        
+        - Do not sum shipment-level measures after joining shipments to shipment_items without 
+          proper aggregation.
+        
+        
+        MEASURE SELECTION:
+        
+        - For customer lifetime value analysis, use customers.total_spend.
+        
+        - For order item revenue analysis, calculate quantity * unit_price at the order_items grain.
+        
+        - For product pricing analysis, use products.price for standard pricing.
+        
+        - For shipment weight analysis, use shipments.weight at the shipment grain.
+        
+        - For supplier quality analysis, use suppliers.rating.
+        
+        
+        TIME ANALYSIS:
+        
+        - For customer acquisition analysis, use customers.join_date.
+        
+        - For shipment dispatch analysis, use shipments.dispatch_date.
+        
+        - For shipment arrival analysis, use shipments.arrival_date.
+        
+        - For store opening analysis, use stores.open_date.
+        
+        - Calculate shipment delivery time as arrival_date - dispatch_date.
+        
+        
+        DIMENSION GUIDANCE:
+        
+        - Customer segmentation: Use customers.loyalty_tier (Gold, Silver, Bronze, etc.).
+        
+        - Product categorization: Use products.category for product type analysis.
+        
+        - Product origin analysis: Use products.origin for geographic sourcing.
+        
+        - Organic product filtering: Use products.is_organic (1 = organic, 0 = non-organic).
+        
+        - Shipment status tracking: Use shipments.status (In Transit, Delivered, etc.).
+        
+        - Geographic store analysis: Use stores.city and stores.state.
+        
+        - Supplier location analysis: Use suppliers.country.
+        
+        - Supplier certification filtering: Use suppliers.certification (Fair Trade, Organic, etc.).
+        
+        
+        METRIC INTERPRETATION:
+        
+        - Total Customer Spend: Sum of customers.total_spend represents lifetime customer value.
+        
+        - Order Item Line Amount: Calculated as quantity * unit_price for each order item.
+        
+        - Average Unit Price: Average of order_items.unit_price across order items.
+        
+        - Supplier Rating: Average of suppliers.rating for supplier quality assessment.
+        
+        - Shipment Weight: Total weight of shipments for logistics analysis.
+        
+        
+        QUERY RESTRICTIONS:
+        
+        - The orders table is referenced by order_items.order_id but is not documented in the 
+          glossary. Order-level analysis requires caution to avoid duplication when aggregating 
+          from order_items.
+        
+        - PII fields (customers.name, customers.email, customers.total_spend) should be handled 
+          according to data privacy policies.
+        
+        - NULL handling: shipments.arrival_date may be NULL for shipments not yet arrived.
+    
+    datasets:
+      - name: customers
+        business_name: Customers
+        description: >-
+          Contains customer master data. One row per customer. Tracks customer identification, 
+          contact information, loyalty program participation, and lifetime spending. 
+          Primary key: customer_id.
+        source: fourth_coffee.customers
+        primary_key:
+          - customer_id
+        fields:
+          - name: customer_id
+            business_name: Customer Identifier
+            description: Unique identifier for a customer.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: name
+            business_name: Name
+            description: Full name of the customer. PII field.
+            sql_type: VARCHAR(120)
+            constraints:
+              - NOT NULL
+              - PII
+          
+          - name: email
+            business_name: Email
+            description: Contact email address of the customer. PII field.
+            sql_type: VARCHAR(255)
+            constraints:
+              - NOT NULL
+              - UNIQUE
+              - PII
+          
+          - name: loyalty_tier
+            business_name: Loyalty Tier
+            description: Indicates the customer's loyalty program tier (e.g., Gold, Silver, Bronze).
+            sql_type: VARCHAR(20)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: join_date
+            business_name: Join Date
+            description: Date the customer joined the loyalty program or became a customer.
+            sql_type: DATE
+            constraints:
+              - NOT NULL
+            dimension:
+              is_time: true
+          
+          - name: total_spend
+            business_name: Total Spend
+            description: Lifetime monetary amount the customer has spent. PII field.
+            sql_type: NUMERIC(12,2)
+            constraints:
+              - NOT NULL
+              - DEFAULT
+              - PII
+            measure:
+              aggregation: SUM
+      
+      - name: products
+        business_name: Products
+        description: >-
+          Contains product master data. One row per product. Tracks product identification, 
+          naming, categorization, pricing, origin, organic certification, and supplier relationship. 
+          Primary key: product_id.
+        source: fourth_coffee.products
+        primary_key:
+          - product_id
+        fields:
+          - name: product_id
+            business_name: Product Identifier
+            description: Unique identifier for a product.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: name
+            business_name: Name
+            description: Name of the product.
+            sql_type: VARCHAR(150)
+            constraints:
+              - NOT NULL
+          
+          - name: category
+            business_name: Category
+            description: Product category classification (e.g., Beverage, Food, Merchandise).
+            sql_type: VARCHAR(40)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: price
+            business_name: Price
+            description: Monetary amount representing the standard unit price of the product.
+            sql_type: NUMERIC(10,2)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: AVG
+          
+          - name: origin
+            business_name: Origin
+            description: Country or region where the coffee beans or product ingredients originate.
+            sql_type: VARCHAR(80)
+            dimension:
+              is_categorical: true
+          
+          - name: is_organic
+            business_name: Is Organic
+            description: Indicates whether the product is certified organic (1 = organic, 0 = non-organic).
+            sql_type: BIT
+            constraints:
+              - NOT NULL
+              - DEFAULT
+            dimension:
+              is_categorical: true
+          
+          - name: supplier_id
+            business_name: Supplier Identifier
+            description: Identifier of the supplier providing the product. Foreign key to suppliers.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+      
+      - name: suppliers
+        business_name: Suppliers
+        description: >-
+          Contains supplier master data. One row per supplier. Tracks supplier identification, 
+          company name, country of operation, sustainability certification, and quality rating. 
+          Primary key: supplier_id.
+        source: fourth_coffee.suppliers
+        primary_key:
+          - supplier_id
+        fields:
+          - name: supplier_id
+            business_name: Supplier Identifier
+            description: Unique identifier for a supplier.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: name
+            business_name: Name
+            description: Name of the supplier company.
+            sql_type: VARCHAR(150)
+            constraints:
+              - NOT NULL
+          
+          - name: country
+            business_name: Country
+            description: Country where the supplier operates.
+            sql_type: VARCHAR(80)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: certification
+            business_name: Certification
+            description: Sustainability or quality certification held by the supplier (e.g., Fair Trade, Organic).
+            sql_type: VARCHAR(40)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: rating
+            business_name: Rating
+            description: Quality rating of the supplier on a defined scale.
+            sql_type: NUMERIC(2,1)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: AVG
+      
+      - name: stores
+        business_name: Stores
+        description: >-
+          Contains store master data. One row per store. Tracks store identification, location name, 
+          geographic location (city, state), opening date, and seating capacity. 
+          Primary key: store_id.
+        source: fourth_coffee.stores
+        primary_key:
+          - store_id
+        fields:
+          - name: store_id
+            business_name: Store Identifier
+            description: Unique identifier for a store.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: name
+            business_name: Name
+            description: Name of the store location.
+            sql_type: VARCHAR(120)
+            constraints:
+              - NOT NULL
+          
+          - name: city
+            business_name: City
+            description: City where the store is located.
+            sql_type: VARCHAR(80)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: state
+            business_name: State
+            description: State or province where the store is located.
+            sql_type: VARCHAR(80)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: open_date
+            business_name: Open Date
+            description: Date the store opened for business.
+            sql_type: DATE
+            constraints:
+              - NOT NULL
+            dimension:
+              is_time: true
+          
+          - name: capacity
+            business_name: Capacity
+            description: Seating capacity of the store.
+            sql_type: INT
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: SUM
+      
+      - name: order_items
+        business_name: Order Items
+        description: >-
+          Contains order item transaction data. One row per order item (one product per order). 
+          Composite primary key: (order_id, product_id). Tracks the quantity and unit price of 
+          each product within an order. Note: The orders table is not documented in the glossary.
+        source: fourth_coffee.order_items
+        primary_key:
+          - order_id
+          - product_id
+        fields:
+          - name: order_id
+            business_name: Order Identifier
+            description: >-
+              Unique identifier for an order associated with this item. Foreign key to orders table 
+              (not documented in glossary).
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: product_id
+            business_name: Product Identifier
+            description: Identifier of the product included in the order item. Foreign key to products.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: quantity
+            business_name: Quantity
+            description: Number of units of the product in the order item.
+            sql_type: INT
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: SUM
+          
+          - name: unit_price
+            business_name: Unit Price
+            description: Monetary amount representing the price per unit of the product at the time of order.
+            sql_type: NUMERIC(10,2)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: AVG
+      
+      - name: shipments
+        business_name: Shipments
+        description: >-
+          Contains shipment transaction data. One row per shipment. Tracks shipments from suppliers 
+          to stores, including dispatch date, arrival date, status, and total weight. 
+          Primary key: shipment_id.
+        source: fourth_coffee.shipments
+        primary_key:
+          - shipment_id
+        fields:
+          - name: shipment_id
+            business_name: Shipment Identifier
+            description: Unique identifier for a shipment.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - NOT NULL
+          
+          - name: supplier_id
+            business_name: Supplier Identifier
+            description: Identifier of the supplier that sent the shipment. Foreign key to suppliers.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: store_id
+            business_name: Store Identifier
+            description: Identifier of the store receiving the shipment. Foreign key to stores.
+            sql_type: VARCHAR(20)
+            constraints:
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: dispatch_date
+            business_name: Dispatch Date
+            description: Date the shipment was dispatched from the supplier.
+            sql_type: DATE
+            constraints:
+              - NOT NULL
+            dimension:
+              is_time: true
+          
+          - name: arrival_date
+            business_name: Arrival Date
+            description: Date the shipment arrived at the store. May be NULL for shipments not yet arrived.
+            sql_type: DATE
+            dimension:
+              is_time: true
+          
+          - name: status
+            business_name: Status
+            description: Indicates the current status of the shipment (e.g., In Transit, Delivered, Delayed).
+            sql_type: VARCHAR(20)
+            constraints:
+              - NOT NULL
+            dimension:
+              is_categorical: true
+          
+          - name: weight
+            business_name: Weight
+            description: Total weight of the shipment.
+            sql_type: NUMERIC(10,2)
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: SUM
+      
+      - name: shipment_items
+        business_name: Shipment Items
+        description: >-
+          Contains shipment item detail data. One row per shipment item (one product per shipment). 
+          Composite primary key: (shipment_id, product_id). Tracks the quantity of each product 
+          included in a shipment.
+        source: fourth_coffee.shipment_items
+        primary_key:
+          - shipment_id
+          - product_id
+        fields:
+          - name: shipment_id
+            business_name: Shipment Identifier
+            description: Identifier of the shipment containing the product items. Foreign key to shipments.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: product_id
+            business_name: Product Identifier
+            description: Identifier of the product included in the shipment item. Foreign key to products.
+            sql_type: VARCHAR(20)
+            constraints:
+              - PRIMARY KEY
+              - FOREIGN KEY
+              - NOT NULL
+          
+          - name: quantity
+            business_name: Quantity
+            description: Number of units of the product included in the shipment item.
+            sql_type: INT
+            constraints:
+              - NOT NULL
+            measure:
+              aggregation: SUM
+    
+    relationships:
+      - name: order_items_to_products
+        left_dataset: order_items
+        right_dataset: products
+        relationship_type: many_to_one
+        join:
+          left:
+            - product_id
+          right:
+            - product_id
+        join_type: many_to_one
+        resolution: >-
+          Each order item references exactly one product via product_id. Multiple order items 
+          can reference the same product. This is a standard many-to-one foreign key relationship.
+      
+      - name: products_to_suppliers
+        left_dataset: products
+        right_dataset: suppliers
+        relationship_type: many_to_one
+        join:
+          left:
+            - supplier_id
+          right:
+            - supplier_id
+        join_type: many_to_one
+        resolution: >-
+          Each product is supplied by exactly one supplier via supplier_id. Multiple products 
+          can be supplied by the same supplier. This is a standard many-to-one foreign key relationship.
+      
+      - name: shipment_items_to_shipments
+        left_dataset: shipment_items
+        right_dataset: shipments
+        relationship_type: many_to_one
+        join:
+          left:
+            - shipment_id
+          right:
+            - shipment_id
+        join_type: many_to_one
+        resolution: >-
+          Each shipment item belongs to exactly one shipment via shipment_id. Multiple shipment items 
+          can belong to the same shipment. This is a standard many-to-one foreign key relationship. 
+          When aggregating shipment-level measures (e.g., shipments.weight), ensure proper grouping 
+          to avoid duplication after joining to shipment_items.
+      
+      - name: shipment_items_to_products
+        left_dataset: shipment_items
+        right_dataset: products
+        relationship_type: many_to_one
+        join:
+          left:
+            - product_id
+          right:
+            - product_id
+        join_type: many_to_one
+        resolution: >-
+          Each shipment item references exactly one product via product_id. Multiple shipment items 
+          can reference the same product. This is a standard many-to-one foreign key relationship.
+      
+      - name: shipments_to_suppliers
+        left_dataset: shipments
+        right_dataset: suppliers
+        relationship_type: many_to_one
+        join:
+          left:
+            - supplier_id
+          right:
+            - supplier_id
+        join_type: many_to_one
+        resolution: >-
+          Each shipment originates from exactly one supplier via supplier_id. Multiple shipments 
+          can originate from the same supplier. This is a standard many-to-one foreign key relationship.
+      
+      - name: shipments_to_stores
+        left_dataset: shipments
+        right_dataset: stores
+        relationship_type: many_to_one
+        join:
+          left:
+            - store_id
+          right:
+            - store_id
+        join_type: many_to_one
+        resolution: >-
+          Each shipment is delivered to exactly one store via store_id. Multiple shipments 
+          can be delivered to the same store. This is a standard many-to-one foreign key relationship.
+    
+    metrics:
+      - name: total_customer_spend
+        business_name: Total Customer Spend
+        description: >-
+          Sum of lifetime spending across all customers. Represents the total monetary value 
+          customers have spent with Fourth Coffee.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(customers.total_spend) AS total_customer_spend
+                FROM fourth_coffee.customers AS customers
+              columns_used:
+                - customers.total_spend
+      
+      - name: average_customer_spend
+        business_name: Average Customer Spend
+        description: >-
+          Average lifetime spending per customer. Represents the average monetary value 
+          each customer has spent with Fourth Coffee.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    AVG(customers.total_spend) AS average_customer_spend
+                FROM fourth_coffee.customers AS customers
+              columns_used:
+                - customers.total_spend
+      
+      - name: customer_count
+        business_name: Customer Count
+        description: >-
+          Total number of customers in the system.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(customers.customer_id) AS customer_count
+                FROM fourth_coffee.customers AS customers
+              columns_used:
+                - customers.customer_id
+      
+      - name: total_order_item_quantity
+        business_name: Total Order Item Quantity
+        description: >-
+          Sum of quantities across all order items. Represents the total number of product units 
+          ordered.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(order_items.quantity) AS total_order_item_quantity
+                FROM fourth_coffee.order_items AS order_items
+              columns_used:
+                - order_items.quantity
+      
+      - name: average_order_item_unit_price
+        business_name: Average Order Item Unit Price
+        description: >-
+          Average unit price across all order items. Represents the average price per unit 
+          at the time of order.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    AVG(order_items.unit_price) AS average_order_item_unit_price
+                FROM fourth_coffee.order_items AS order_items
+              columns_used:
+                - order_items.unit_price
+      
+      - name: order_item_line_amount
+        business_name: Order Item Line Amount
+        description: >-
+          Calculated line amount for each order item, derived as quantity multiplied by unit price. 
+          This represents the total monetary value for each order item line.
+        return_type: NUMERIC
+        result_grain: one row per order item
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    order_items.order_id,
+                    order_items.product_id,
+                    order_items.quantity * order_items.unit_price AS order_item_line_amount
+                FROM fourth_coffee.order_items AS order_items
+              columns_used:
+                - order_items.order_id
+                - order_items.product_id
+                - order_items.quantity
+                - order_items.unit_price
+      
+      - name: total_order_item_line_amount
+        business_name: Total Order Item Line Amount
+        description: >-
+          Sum of all order item line amounts. Represents the total revenue from all order items. 
+          Calculated as sum of (quantity * unit_price) across all order items.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(order_items.quantity * order_items.unit_price) AS total_order_item_line_amount
+                FROM fourth_coffee.order_items AS order_items
+              columns_used:
+                - order_items.quantity
+                - order_items.unit_price
+      
+      - name: product_count
+        business_name: Product Count
+        description: >-
+          Total number of products in the catalog.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(products.product_id) AS product_count
+                FROM fourth_coffee.products AS products
+              columns_used:
+                - products.product_id
+      
+      - name: average_product_price
+        business_name: Average Product Price
+        description: >-
+          Average standard unit price across all products.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    AVG(products.price) AS average_product_price
+                FROM fourth_coffee.products AS products
+              columns_used:
+                - products.price
+      
+      - name: organic_product_count
+        business_name: Organic Product Count
+        description: >-
+          Total number of products certified as organic (is_organic = 1).
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(products.product_id) AS organic_product_count
+                FROM fourth_coffee.products AS products
+                WHERE products.is_organic = 1
+              columns_used:
+                - products.product_id
+                - products.is_organic
+      
+      - name: supplier_count
+        business_name: Supplier Count
+        description: >-
+          Total number of suppliers in the system.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(suppliers.supplier_id) AS supplier_count
+                FROM fourth_coffee.suppliers AS suppliers
+              columns_used:
+                - suppliers.supplier_id
+      
+      - name: average_supplier_rating
+        business_name: Average Supplier Rating
+        description: >-
+          Average quality rating across all suppliers. Represents the overall supplier quality score.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    AVG(suppliers.rating) AS average_supplier_rating
+                FROM fourth_coffee.suppliers AS suppliers
+              columns_used:
+                - suppliers.rating
+      
+      - name: store_count
+        business_name: Store Count
+        description: >-
+          Total number of stores in the system.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(stores.store_id) AS store_count
+                FROM fourth_coffee.stores AS stores
+              columns_used:
+                - stores.store_id
+      
+      - name: total_store_capacity
+        business_name: Total Store Capacity
+        description: >-
+          Sum of seating capacity across all stores. Represents the total seating capacity 
+          across the Fourth Coffee store network.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(stores.capacity) AS total_store_capacity
+                FROM fourth_coffee.stores AS stores
+              columns_used:
+                - stores.capacity
+      
+      - name: average_store_capacity
+        business_name: Average Store Capacity
+        description: >-
+          Average seating capacity per store.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    AVG(CAST(stores.capacity AS FLOAT)) AS average_store_capacity
+                FROM fourth_coffee.stores AS stores
+              columns_used:
+                - stores.capacity
+      
+      - name: shipment_count
+        business_name: Shipment Count
+        description: >-
+          Total number of shipments in the system.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    COUNT(shipments.shipment_id) AS shipment_count
+                FROM fourth_coffee.shipments AS shipments
+              columns_used:
+                - shipments.shipment_id
+      
+      - name: total_shipment_weight
+        business_name: Total Shipment Weight
+        description: >-
+          Sum of weight across all shipments. Represents the total weight of all shipments 
+          for logistics analysis.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(shipments.weight) AS total_shipment_weight
+                FROM fourth_coffee.shipments AS shipments
+              columns_used:
+                - shipments.weight
+      
+      - name: average_shipment_weight
+        business_name: Average Shipment Weight
+        description: >-
+          Average weight per shipment.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    AVG(shipments.weight) AS average_shipment_weight
+                FROM fourth_coffee.shipments AS shipments
+              columns_used:
+                - shipments.weight
+      
+      - name: shipment_delivery_time_days
+        business_name: Shipment Delivery Time (Days)
+        description: >-
+          Calculated delivery time in days for each shipment, derived as the difference between 
+          arrival_date and dispatch_date. Only applicable for shipments with non-NULL arrival_date.
+        return_type: INTEGER
+        result_grain: one row per shipment
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    shipments.shipment_id,
+                    DATEDIFF(DAY, shipments.dispatch_date, shipments.arrival_date) AS shipment_delivery_time_days
+                FROM fourth_coffee.shipments AS shipments
+                WHERE shipments.arrival_date IS NOT NULL
+              columns_used:
+                - shipments.shipment_id
+                - shipments.dispatch_date
+                - shipments.arrival_date
+      
+      - name: average_shipment_delivery_time_days
+        business_name: Average Shipment Delivery Time (Days)
+        description: >-
+          Average delivery time in days across all completed shipments (where arrival_date is not NULL). 
+          Calculated as the average difference between arrival_date and dispatch_date.
+        return_type: NUMERIC
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    AVG(CAST(DATEDIFF(DAY, shipments.dispatch_date, shipments.arrival_date) AS FLOAT)) AS average_shipment_delivery_time_days
+                FROM fourth_coffee.shipments AS shipments
+                WHERE shipments.arrival_date IS NOT NULL
+              columns_used:
+                - shipments.dispatch_date
+                - shipments.arrival_date
+      
+      - name: total_shipment_item_quantity
+        business_name: Total Shipment Item Quantity
+        description: >-
+          Sum of quantities across all shipment items. Represents the total number of product units 
+          shipped.
+        return_type: INTEGER
+        result_grain: single value
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    SUM(shipment_items.quantity) AS total_shipment_item_quantity
+                FROM fourth_coffee.shipment_items AS shipment_items
+              columns_used:
+                - shipment_items.quantity
+      
+      - name: product_revenue_by_product
+        business_name: Product Revenue by Product
+        description: >-
+          Total revenue per product, calculated as sum of (quantity * unit_price) from order_items 
+          grouped by product. Result grain: one row per product.
+        return_type: NUMERIC
+        result_grain: one row per product
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    order_items.product_id,
+                    SUM(order_items.quantity * order_items.unit_price) AS product_revenue
+                FROM fourth_coffee.order_items AS order_items
+                GROUP BY order_items.product_id
+              columns_used:
+                - order_items.product_id
+                - order_items.quantity
+                - order_items.unit_price
+      
+      - name: customer_spend_by_loyalty_tier
+        business_name: Customer Spend by Loyalty Tier
+        description: >-
+          Total customer spend grouped by loyalty tier. Result grain: one row per loyalty tier.
+        return_type: NUMERIC
+        result_grain: one row per loyalty tier
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    customers.loyalty_tier,
+                    SUM(customers.total_spend) AS total_spend
+                FROM fourth_coffee.customers AS customers
+                GROUP BY customers.loyalty_tier
+              columns_used:
+                - customers.loyalty_tier
+                - customers.total_spend
+      
+      - name: shipment_count_by_status
+        business_name: Shipment Count by Status
+        description: >-
+          Total number of shipments grouped by shipment status. Result grain: one row per status.
+        return_type: INTEGER
+        result_grain: one row per status
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    shipments.status,
+                    COUNT(shipments.shipment_id) AS shipment_count
+                FROM fourth_coffee.shipments AS shipments
+                GROUP BY shipments.status
+              columns_used:
+                - shipments.status
+                - shipments.shipment_id
+      
+      - name: supplier_count_by_country
+        business_name: Supplier Count by Country
+        description: >-
+          Total number of suppliers grouped by country. Result grain: one row per country.
+        return_type: INTEGER
+        result_grain: one row per country
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    suppliers.country,
+                    COUNT(suppliers.supplier_id) AS supplier_count
+                FROM fourth_coffee.suppliers AS suppliers
+                GROUP BY suppliers.country
+              columns_used:
+                - suppliers.country
+                - suppliers.supplier_id
+      
+      - name: store_count_by_state
+        business_name: Store Count by State
+        description: >-
+          Total number of stores grouped by state. Result grain: one row per state.
+        return_type: INTEGER
+        result_grain: one row per state
+        expression:
+          dialects:
+            - dialect: SQL_SERVER
+              expression: |
+                SELECT
+                    stores.state,
+                    COUNT(stores.store_id) AS store_count
+                FROM fourth_coffee.stores AS stores
+                GROUP BY stores.state
+              columns_used:
+                - stores.state
+                - stores.store_id
